@@ -7,7 +7,7 @@ title: Terms of Service
 
 # Terms of Service for Fast & Pray
 
-**Effective Date:** February 12, 2026
+**Effective Date:** December 7, 2026
 
 Welcome to Fast & Pray! These Terms of Service (“Terms”) govern your access to and use of our mobile application and related services (collectively, the “App”). By using the App, you agree to these Terms. If you do not agree, do not use the App.
 
@@ -44,6 +44,9 @@ Scripture quotations marked (NKJV) are taken from the New King James Version®. 
 
 **King James Version with Apocrypha, American Edition (KJVAIC)**
 Scripture quotations marked (KJVAIC) are taken from the King James Version with Apocrypha, American Edition. The Holy Bible, King James Version is in the public domain.
+
+**Armenian Bible — Nor Ejmiatsin Translation**
+Armenian Scripture text in the App uses the Nor Ejmiatsin translation, as published by [sacredtradition.am](https://sacredtradition.am/). Used by permission of the Western Diocese of the Armenian Church of North America.
 
 **Usage Restrictions**
 - Scripture text displayed in the App is for personal, non-commercial use only and is provided for the purpose of spiritual reading and devotion.
