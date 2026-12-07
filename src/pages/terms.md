@@ -7,7 +7,7 @@ title: Terms of Service
 
 # Terms of Service for Fast & Pray
 
-**Effective Date:** February 12, 2026
+**Effective Date:** December 7, 2026
 
 Welcome to Fast & Pray! These Terms of Service (“Terms”) govern your access to and use of our mobile application and related services (collectively, the “App”). By using the App, you agree to these Terms. If you do not agree, do not use the App.
 
