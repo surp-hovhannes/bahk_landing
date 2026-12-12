@@ -55,18 +55,18 @@ test('phone preview fetches only selected slides and fits narrow screens', async
   });
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/');
-  expect(previews).toEqual(['/screenshots/1.webp']);
+  expect(previews).toEqual(['/screenshots/calendar.webp']);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.getByRole('button', { name: 'Next slide' }).click();
-  await expect(page.getByRole('img', { name: /Daily checklist/ })).toBeVisible();
-  await expect.poll(() => previews).toEqual(['/screenshots/1.webp', '/screenshots/2.webp']);
+  await expect(page.getByRole('img', { name: /intention form/ })).toBeVisible();
+  await expect.poll(() => previews).toEqual(['/screenshots/calendar.webp', '/screenshots/intention.webp']);
   await page.keyboard.press('ArrowLeft');
-  await expect(page.getByRole('img', { name: /Fast of the Nativity/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Fast of Hisnak/ })).toBeVisible();
 });
 
 test('page titles distinguish information pages and Support links directly to app help', async ({ page }) => {
   for (const [path, title] of Object.entries({
-    about: 'About', team: 'Our Team', privacy: 'Privacy Policy', terms: 'Terms of Service', support: 'Support',
+    about: 'Features', team: 'Our Team', privacy: 'Privacy Policy', terms: 'Terms of Service', support: 'Support',
   })) {
     await page.goto('/' + path);
     await expect(page).toHaveTitle(title + ' • Fast & Pray');
@@ -151,4 +151,25 @@ test('reminder guidance is reachable from Support without leaving the site', asy
   await expect(page.getByText('Upcoming Fast Push Notifications')).toBeVisible();
   await expect(page.getByText('Receive Fast Reminders', { exact: true })).toBeVisible();
   await expect(page.getByText('Save Profile', { exact: true })).toBeVisible();
+});
+
+test.describe('app tour without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('all four screens and the download link work at narrow widths', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Next slide' })).toBeHidden();
+    await page.getByRole('link', { name: /Explore the app/ }).click();
+    const main = page.getByRole('main');
+    const screens = main.getByRole('img');
+    await expect(screens).toHaveCount(4);
+    for (const screen of await screens.all()) {
+      await screen.scrollIntoViewIfNeeded();
+      await expect.poll(() => screen.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await main.getByRole('link', { name: 'Get the App' }).click();
+    await expect(page).toHaveURL(/\/#download$/);
+  });
 });
