@@ -1,4 +1,5 @@
 ---
+import { iconTags } from "../../lib/iconTags";
 import Layout from "../../layouts/Layout.astro";
 import IconFeedbackModal from "../../components/IconFeedbackModal.astro";
 import PageHeader from "../../components/PageHeader.astro";
@@ -70,12 +71,12 @@ const createdDate = icon?.created_at
             <div class="mb-6">
               <h2 class="text-xs uppercase tracking-widest text-muted mb-2">Tags</h2>
               <div class="flex flex-wrap gap-2">
-                {icon.tag_list.map((tag: string) => (
+                {iconTags(icon.tag_list).map(({ value, label }) => (
                   <a
-                    href={`/icons?tags=${encodeURIComponent(tag)}`}
+                    href={`/icons?tags=${encodeURIComponent(value)}`}
                     class="inline-flex items-center min-h-11 bg-accent-alt/10 text-accent text-sm px-3 py-1 rounded-lg hover:bg-accent-alt/20 transition"
                   >
-                    {tag}
+                    {label}
                   </a>
                 ))}
               </div>

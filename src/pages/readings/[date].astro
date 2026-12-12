@@ -324,6 +324,12 @@ const { previous, next } = calendar.adjacent(requestedDate);
           <time datetime={requestedDate}>{formatReadingDate(requestedDate)}</time> · Pacific time
         </p>
       )}
+      {hasValidDate && !calendar.includes(requestedDate) && (
+        <p class="text-sm text-pretty text-muted">
+          This direct link is outside the calendar’s browsing range.
+          Day navigation is available from {formatReadingDate(calendar.min)} through {formatReadingDate(calendar.max)}.
+        </p>
+      )}
       <div class="flex flex-wrap gap-x-5 font-semibold text-accent">
         {previous && <a href={`/readings/${previous}`} rel="nofollow" class="py-3 hover:underline">← Previous day</a>}
         <a href="/readings/#reading-date" class="py-3 underline underline-offset-4">Choose a date</a>
@@ -376,27 +382,29 @@ const { previous, next } = calendar.adjacent(requestedDate);
                   </summary>
 
                   <div class="mt-4 space-y-4">
+                    <p class="whitespace-pre-wrap leading-relaxed text-fg">
+                      {reading.text?.trim() || "Full scripture text is not available for this reading."}
+                    </p>
+
+                    {reading.context && (
+                      <details class="border-t border-border">
+                        <summary class="cursor-pointer py-3 font-semibold text-accent">
+                          Reading context
+                        </summary>
+                        <p class="text-fg">{reading.context}</p>
+                      </details>
+                    )}
+
                     {reading.url && (
                       <a
                         href={reading.url}
                         target="_blank"
                         rel="noreferrer"
-                        class="text-accent hover:underline text-sm"
+                        class="text-accent underline underline-offset-4 text-sm"
                       >
                         Open source text
                       </a>
                     )}
-
-                    {reading.context && (
-                      <div class="rounded-md bg-surface border border-border p-3">
-                        <h4 class="font-semibold text-sm mb-1">Context</h4>
-                        <p class="text-sm text-fg">{reading.context}</p>
-                      </div>
-                    )}
-
-                    <p class="whitespace-pre-wrap leading-relaxed text-fg">
-                      {reading.text?.trim() || "Full scripture text is not available for this reading."}
-                    </p>
 
                     {(reading.textVersion || reading.textCopyright) && (
                       <footer class="pt-2 border-t border-border text-xs text-muted space-y-1">

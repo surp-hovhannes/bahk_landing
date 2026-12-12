@@ -67,7 +67,7 @@ test('page titles distinguish information pages and Support links directly to ap
   await expect(page.getByRole('link', { name: 'fastandpray@gmail.com' })).toHaveAttribute('href', /^mailto:fastandpray@gmail\.com/);
 });
 
-test('a tap below expanded Tools still activates the download link', async ({ browser }) => {
+test('a tap below expanded resources still activates the download link', async ({ browser }) => {
   const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
   try {
     await page.goto('/');
@@ -136,4 +136,12 @@ test('mobile navigation reflects open state and Support links to a published sig
   await page.getByRole('link', { name: 'sign in with Apple or Google' }).click();
   await expect(page.getByRole('heading', { name: /Sign in to Fast & Pray with Apple or Google/ })).toBeVisible();
   await expect(page.locator('main time').first()).toHaveText('November 21, 2026');
+});
+
+test('reminder guidance is reachable from Support without leaving the site', async ({ page }) => {
+  await page.goto('/support/');
+  await page.getByText('Missing a fasting reminder?').press('Enter');
+  await expect(page.getByText('Upcoming Fast Push Notifications')).toBeVisible();
+  await expect(page.getByText('Receive Fast Reminders', { exact: true })).toBeVisible();
+  await expect(page.getByText('Save Profile', { exact: true })).toBeVisible();
 });

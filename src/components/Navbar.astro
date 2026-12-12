@@ -44,7 +44,7 @@ const activeTool = tools.find(([href]) => current(href));
       ))}
       <details class="relative">
         <summary class:list={["cursor-pointer py-3", activeTool && "underline underline-offset-4"]}>
-          Tools{activeTool && <span class="sr-only">, current section {activeTool[1]}</span>}
+          Readings &amp; resources{activeTool && <span class="sr-only">, current section {activeTool[1]}</span>}
         </summary>
         <div class="bg-primary pl-4 md:absolute md:z-10 md:right-0 md:top-full md:rounded-b-lg md:w-max md:px-5 md:pb-3">
           {tools.map(([href, label]) => (

@@ -22,7 +22,7 @@ globalThis.fetch = async (input, options) => {
       return Response.json({ date: url.searchParams.get('date'), readings: [{
         id: 1, book: 'John', startChapter: 1, startVerse: 1,
         endChapter: 1, endVerse: 5, citation: 'John 1:1–5',
-        text: 'In the beginning was the Word.', textVersion: 'KJV',
+        text: 'In the beginning was the Word.', textVersion: 'KJV', context: 'Background for John',
       }] });
     }
   }
@@ -82,6 +82,7 @@ test('Daily Readings SSR merges both services and rejects invalid dates', async 
   const html = await response.text();
   assert.ok(html.includes('In the beginning was the Word.'));
   assert.ok(html.includes('Gospel'));
+  assert.match(html, /In the beginning was the Word\.[\s\S]*?<details[^>]*>\s*<summary[^>]*>\s*Reading context\s*<\/summary>[\s\S]*?Background for John/);
   assert.ok(apiRequests.some(url => url.includes('lectionary.andylitalo.com/readings?date=2026-11-23')));
   assert.ok(apiRequests.some(url => url.includes('api.fastandpray.app/api/readings/?date=2026-11-23')));
   const invalid = await request('/readings/invalid/');
@@ -135,7 +136,11 @@ test('the reading form redirects within bounds and preserves older bookmarks', a
   }
   const bookmarked = await request('/readings/2023-12-31');
   assert.equal(bookmarked.status, 200);
-  assert.doesNotMatch(await bookmarked.text(), /Previous day|Next day/);
+  const html = await bookmarked.text();
+  assert.doesNotMatch(html, /Previous day|Next day/);
+  assert.match(html, /outside the calendar’s browsing range/);
+  assert.match(html, /Choose a date/);
+  assert.match(html, />Today<\/a>/);
 });
 
 test('a readings outage offers retry and a way back to the calendar', async () => {

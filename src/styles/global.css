@@ -168,6 +168,16 @@
   box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
 }
 
+.prose {
+  --tw-prose-body: var(--fg);
+  --tw-prose-headings: var(--fg);
+  --tw-prose-bold: var(--fg);
+  --tw-prose-links: var(--accent);
+  --tw-prose-counters: var(--fg-muted);
+  --tw-prose-bullets: var(--accent);
+  --tw-prose-quotes: var(--fg-muted);
+}
+
 body:has(dialog[open]) {
   overflow: hidden;
 }

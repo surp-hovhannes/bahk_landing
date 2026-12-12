@@ -241,3 +241,49 @@ test('expired result pages recover without losing the keyword', async ({ page })
   await expect(page.getByText('2 results for "Feast"')).toBeVisible();
   await expect(page).toHaveURL(/\?search=Feast$/);
 });
+
+test('retry reads the edited AI prompt and never sends a cleared description', async ({ page }) => {
+  const prompts: string[] = [];
+  await page.route('https://api.fastandpray.app/api/icons/?**', route =>
+    route.fulfill({ json: { count: 2, results: icons } }));
+  await page.route('https://api.fastandpray.app/api/icons/match/', route => {
+    prompts.push(route.request().postDataJSON().prompt);
+    return route.fulfill({ status: 503 });
+  });
+  await page.goto('/icons/');
+  const input = page.getByRole('textbox');
+  await input.fill('Nativity');
+  await page.getByRole('button', { name: 'AI Match' }).click();
+  const retry = page.getByRole('button', { name: 'Retry' });
+  await expect(retry).toBeVisible();
+  await input.fill('Mary');
+  await retry.click();
+  await expect.poll(() => prompts).toEqual(['Nativity', 'Mary']);
+  await expect(retry).toBeVisible();
+  await input.clear();
+  await retry.click();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await expect(retry).toBeHidden();
+  expect(prompts).toEqual(['Nativity', 'Mary']);
+  expect(new URL(page.url()).search).toBe('');
+});
+
+test('tag labels are readable and retain their original filter keys', async ({ page }) => {
+  const keys: (string | null)[] = [];
+  await page.route('https://api.fastandpray.app/api/icons/?**', route => {
+    keys.push(new URL(route.request().url()).searchParams.get('tags'));
+    return route.fulfill({ json: {
+      count: 1,
+      results: [{ ...icons[0], tag_list: ['martyr', 'martyrs', 'illuminated-manuscript', 'virgin-mary'] }],
+    } });
+  });
+  await page.goto('/icons/?tags=virgin-mary');
+  const card = page.getByRole('link', { name: /Nativity of Christ/ });
+  await expect(card).toContainText('Illuminated Manuscript');
+  await expect(card).toContainText('Virgin Mary');
+  await expect(card.getByText(/^Martyr/)).toHaveCount(1);
+  await expect(page.getByRole('textbox')).toHaveValue('Virgin Mary');
+  await page.getByRole('textbox').press('Enter');
+  await expect.poll(() => keys).toEqual(['virgin-mary', 'virgin-mary']);
+});
