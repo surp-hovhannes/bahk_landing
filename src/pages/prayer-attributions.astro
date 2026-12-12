@@ -5,7 +5,7 @@ import SourceCredit from '../components/SourceCredit.astro';
 import { prayerAttributions } from '../data/prayerAttributions';
 ---
 <Layout pageTitle="Prayer Sources & Acknowledgments • Fast & Pray">
-  <article class="max-w-prose mx-auto text-fg leading-relaxed">
+  <article class="max-w-[62ch] mx-auto wrap-anywhere text-fg leading-relaxed">
     <PageHeader title="Prayer Sources & Acknowledgments" />
     <p>We thank the authors, translators, and editors whose work helps us pray. These credits identify the particular language and edition of each source.</p>
     {prayerAttributions.map((credit) => <section id={credit.id} aria-labelledby={`${credit.id}-heading`} class="mt-8 scroll-mt-6">

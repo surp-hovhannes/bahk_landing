@@ -26,6 +26,7 @@ const bibleStudies = defineCollection({
       studySlug: z.string(),
       prayerCredits: z.array(prayerCreditReferenceSchema).default([]),
       coverImage: image().optional(),
+      coverThumbnail: image().optional(),
       devotionalSetId: z.number().int().optional(),
       fastId: z.number().int().optional(),
       session: z

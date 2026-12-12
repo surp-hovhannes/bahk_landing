@@ -2,7 +2,9 @@
 import Layout from "../layouts/Layout.astro";
 import CtaButton from "../components/CtaButton.astro";
 import HeroGraphic from "../components/HeroGraphic.astro";
-import { getTodayInPacific } from "../lib/readingDate";
+import { formatReadingDate, getTodayInPacific } from "../lib/readingDate";
+
+const today = getTodayInPacific();
 ---
 
 <Layout pageTitle="Fast & Pray • Fasting and prayer in the Armenian Apostolic Church" wide>
@@ -32,30 +34,39 @@ import { getTodayInPacific } from "../lib/readingDate";
 
   <section class="mt-10 md:mt-0 border-t border-border pt-8 md:pt-12 text-fg grid gap-7 md:grid-cols-2 lg:gap-12">
     <div>
-      <h2 class="text-3xl font-bold tracking-tight">Key Features</h2>
+      <h2 class="text-3xl font-bold tracking-tight">A day of fasting</h2>
       <p class="mt-3 max-w-prose text-lg text-pretty">
-        Join a global community of fasters and track daily habits like praying,
-        reading the Bible, and doing charity.
+        When the app reminds you that a fast is coming, choose a time
+        for prayer and a way to serve someone that day.
       </p>
-      <a href="/about" class="inline-block mt-4 text-accent font-semibold underline underline-offset-4">
-        Learn more about all features
+      <a href="/about" class="inline-flex items-center min-h-11 mt-3 text-accent font-semibold underline underline-offset-4">
+        Explore the app’s features
       </a>
     </div>
     <div class="space-y-6">
       <div>
-        <h3 class="text-xl font-bold">Daily Bible Readings</h3>
-        <p class="mt-1">Follow scripture selections according to the Armenian Apostolic Church calendar.</p>
-        <a class="inline-block mt-2 text-accent font-semibold underline underline-offset-4" href={`/readings/${getTodayInPacific()}`}>
-          Read today’s Scripture
-        </a>
+        <h3 class="text-xl font-bold">Read the day’s Scripture</h3>
+        <div class="flex flex-wrap items-center gap-x-5">
+          <span class="inline-flex flex-wrap items-center gap-x-2">
+            <a
+              href={`/readings/${today}`}
+              class="inline-flex min-h-11 items-center text-accent underline underline-offset-4"
+            >
+              <span class="sr-only">Read today’s Scripture for&nbsp;</span>
+              <time datetime={today}>{formatReadingDate(today)}</time>
+            </a>
+            <span class="text-sm text-muted">Pacific time</span>
+          </span>
+          <a href="/readings/" class="inline-flex min-h-11 items-center text-accent underline underline-offset-4">Choose a date</a>
+        </div>
       </div>
       <div>
-        <h3 class="text-xl font-bold">Fasting Notifications</h3>
-        <p class="mt-1">Stay informed about church-designated fasting periods with timely alerts.</p>
+        <h3 class="text-xl font-bold">Make time for prayer</h3>
+        <p class="mt-1 text-pretty">Listen to a guided meditation or pray along with a short prayer in the app.</p>
       </div>
       <div>
-        <h3 class="text-xl font-bold">Guided Prayers</h3>
-        <p class="mt-1">Access prayers and guided meditations to support your daily prayer discipline.</p>
+        <h3 class="text-xl font-bold">Practice charity</h3>
+        <p class="mt-1 text-pretty">Bring a meal to a neighbor or call someone who is alone. Mark the act on your daily checklist.</p>
       </div>
     </div>
   </section>

@@ -7,9 +7,11 @@ const { default: handler, config } = await import('../../.netlify/v1/functions/s
 const origin = 'https://fastandpray.app';
 const nativeFetch = globalThis.fetch;
 const apiRequests = [];
+let readingsOffline = false;
 globalThis.fetch = async (input, options) => {
   const url = new URL(input instanceof Request ? input.url : input);
   apiRequests.push(url.href);
+  if (readingsOffline && url.pathname.includes('readings')) return new Response(null, { status: 503 });
   assert.equal(options?.method ?? (input instanceof Request ? input.method : 'GET'), 'GET');
   if (url.origin === 'https://api.fastandpray.app') {
     if (url.pathname === '/api/icons/101/') {
@@ -20,7 +22,7 @@ globalThis.fetch = async (input, options) => {
       return Response.json({ date: url.searchParams.get('date'), readings: [{
         id: 1, book: 'John', startChapter: 1, startVerse: 1,
         endChapter: 1, endVerse: 5, citation: 'John 1:1–5',
-        text: 'In the beginning was the Word.', textVersion: 'KJV',
+        text: 'In the beginning was the Word.', textVersion: 'KJV', context: 'Background for John',
       }] });
     }
   }
@@ -80,6 +82,7 @@ test('Daily Readings SSR merges both services and rejects invalid dates', async 
   const html = await response.text();
   assert.ok(html.includes('In the beginning was the Word.'));
   assert.ok(html.includes('Gospel'));
+  assert.match(html, /In the beginning was the Word\.[\s\S]*?<details[^>]*>\s*<summary[^>]*>\s*Reading context\s*<\/summary>[\s\S]*?Background for John/);
   assert.ok(apiRequests.some(url => url.includes('lectionary.andylitalo.com/readings?date=2026-11-23')));
   assert.ok(apiRequests.some(url => url.includes('api.fastandpray.app/api/readings/?date=2026-11-23')));
   const invalid = await request('/readings/invalid/');
@@ -117,4 +120,38 @@ test('prerendered blog and public SVG ship alongside the SSR function', async ()
 
 test('unknown routes return 404 from the generated function', async () => {
   assert.equal((await request('/missing-maintenance-smoke-route/')).status, 404);
+});
+
+test('the reading form redirects within bounds and preserves older bookmarks', async () => {
+  const selected = await request('/readings/?date=2024-01-01');
+  assert.equal(selected.status, 302);
+  assert.equal(selected.headers.get('location'), '/readings/2024-01-01');
+  const first = await (await request('/readings/2024-01-01')).text();
+  assert.ok(first.includes('Next day'));
+  assert.ok(!first.includes('Previous day'));
+  for (const date of ['2023-12-31', '2026-02-30', '9999-01-01']) {
+    const invalid = await request('/readings/?date=' + date);
+    assert.equal(invalid.status, 400);
+    assert.match(await invalid.text(), /Choose a valid date/);
+  }
+  const bookmarked = await request('/readings/2023-12-31');
+  assert.equal(bookmarked.status, 200);
+  const html = await bookmarked.text();
+  assert.doesNotMatch(html, /Previous day|Next day/);
+  assert.match(html, /outside the calendar’s browsing range/);
+  assert.match(html, /Choose a date/);
+  assert.match(html, />Today<\/a>/);
+});
+
+test('a readings outage offers retry and a way back to the calendar', async () => {
+  readingsOffline = true;
+  try {
+    const response = await request('/readings/2026-11-23/');
+    assert.equal(response.status, 502);
+    const html = await response.text();
+    assert.match(html, /Retry loading readings/);
+    assert.ok(html.includes('href="/readings/#reading-date"'));
+  } finally {
+    readingsOffline = false;
+  }
 });

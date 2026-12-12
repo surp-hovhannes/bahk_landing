@@ -1,4 +1,5 @@
 ---
+import StudyCover from "../../components/StudyCover.astro";
 import Layout from "../../layouts/Layout.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import EmptyState from "../../components/EmptyState.astro";
@@ -20,7 +21,7 @@ const studyMap = studies.map((study) => {
 <Layout pageTitle="Guided Bible Studies • Fast & Pray">
   <div>
     <PageHeader title="Guided Bible Studies" mb={2} />
-    <p class="text-muted mb-8">
+    <p class="text-muted mb-8 text-pretty">
       Journey through Scripture with guided reflections, prayer, and group discussion questions.
     </p>
 
@@ -34,23 +35,17 @@ const studyMap = studies.map((study) => {
             class="block group rounded-lg border border-border overflow-hidden hover:shadow-lg transition-shadow"
           >
             {study.data.coverImage ? (
-              <div class="aspect-square overflow-hidden">
-                <img
-                  src={study.data.coverImage.src}
-                  alt={study.data.title}
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                />
-              </div>
+              <StudyCover image={study.data.coverImage} thumbnail={study.data.coverThumbnail} overview />
             ) : (
               <div class="aspect-square bg-linear-to-br from-accent-alt/10 to-fg/10 flex items-center justify-center">
                 <span class="text-4xl">📖</span>
               </div>
             )}
-            <div class="p-4">
+            <div class="p-4 wrap-anywhere">
               <h2 class="text-lg font-semibold text-fg group-hover:text-accent-alt transition-colors">
                 {study.data.title}
               </h2>
-              <p class="text-sm text-muted mt-1 line-clamp-2">
+              <p class="text-sm leading-relaxed text-fg-muted mt-1 text-pretty">
                 {study.data.description}
               </p>
               <p class="text-xs text-accent-alt mt-2 font-medium">

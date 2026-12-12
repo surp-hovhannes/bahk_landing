@@ -1,0 +1,28 @@
+---
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  image: ImageMetadata;
+  thumbnail?: ImageMetadata;
+  overview?: boolean;
+}
+
+const { image, thumbnail, overview = false } = Astro.props;
+const sizes = overview
+  ? "(min-width: 64rem) 16rem, (min-width: 48rem) 25rem, calc(100vw - 1.5rem)"
+  : "(min-width: 42rem) 38rem, calc(100vw - 1.5rem)";
+---
+
+<div class:list={["overflow-hidden", overview ? "aspect-square" : "aspect-[2/1] rounded-lg mb-6"]}>
+  <img
+    src={image.src}
+    srcset={thumbnail && `${thumbnail.src} ${thumbnail.width}w, ${image.src} ${image.width}w`}
+    sizes={thumbnail && sizes}
+    width={image.width}
+    height={image.height}
+    loading={overview ? "lazy" : "eager"}
+    decoding="async"
+    alt=""
+    class="w-full h-full object-cover"
+  />
+</div>

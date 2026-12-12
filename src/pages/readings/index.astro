@@ -2,38 +2,66 @@
 import Layout from "../../layouts/Layout.astro";
 import CtaButton from "../../components/CtaButton.astro";
 import PageHeader from "../../components/PageHeader.astro";
-import { getTodayInPacific } from "../../lib/readingDate";
+import { formatReadingDate, readingCalendar } from "../../lib/readingDate";
 
-const today = getTodayInPacific();
-const maxDate = shiftDate(today, 14);
-
-function shiftDate(dateStr: string, days: number): string {
-  const d = new Date(dateStr + "T12:00:00-07:00");
-  d.setDate(d.getDate() + days);
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Los_Angeles",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(d);
+const calendar = readingCalendar();
+const { today, min, max } = calendar;
+const { previous, next } = calendar.adjacent(today);
+const selected = Astro.url.searchParams.get("date");
+if (selected !== null) {
+  if (calendar.includes(selected)) return Astro.redirect(`/readings/${selected}`);
+  Astro.response.status = 400;
 }
-
-const prevDay = shiftDate(today, -1);
-const nextDay = shiftDate(today, +1);
 ---
 
 <Layout pageTitle="Daily Readings • Fast & Pray">
   <meta name="robots" content="noindex, nofollow" slot="meta" />
-  <div class="max-w-prose mx-auto text-center">
-    <!-- Hero -->
+  <div class="mx-auto max-w-[54ch] text-center text-fg">
     <PageHeader title="Daily Bible Readings" size="responsive" mb={4} />
-    <p class="text-muted text-lg mb-8">
+    <p class="text-lg text-pretty">
       Scripture readings follow the Armenian Apostolic Church liturgical
       calendar, curated by the Fast &amp; Pray app.
     </p>
+    <p class="mt-6 mb-3 font-semibold">
+      <time datetime={today}>{formatReadingDate(today)}</time> · Pacific time
+    </p>
+    <CtaButton
+      href={`/readings/${today}`}
+      text="Today's Readings"
+      class="inline-block font-semibold"
+    />
+    <div class="mt-3 flex flex-wrap justify-center gap-x-8 text-sm font-semibold">
+      {previous && (
+        <a href={`/readings/${previous}`} rel="nofollow" class="py-3 text-accent hover:underline"
+          aria-label={`Previous day, ${formatReadingDate(previous)}`}>← Previous day</a>
+      )}
+      {next && (
+        <a href={`/readings/${next}`} rel="nofollow" class="py-3 text-accent hover:underline"
+          aria-label={`Next day, ${formatReadingDate(next)}`}>Next day →</a>
+      )}
+    </div>
 
-    <!-- Intro copy -->
-    <div class="prose prose-slate max-w-none text-left mb-10">
+    <form action="/readings/" method="get" class="my-6 border-y border-border py-6">
+      <label for="reading-date" class="block font-semibold mb-3">Or pick a date</label>
+      <div class="flex flex-wrap gap-2 justify-center">
+        <input
+          type="date" name="date" id="reading-date" min={min} max={max} value={today} required
+          aria-describedby="date-range"
+          class="min-h-11 min-w-0 max-w-full rounded-md border-muted focus-ring"
+        />
+        <button id="go-date" type="submit" class="min-h-11 bg-accent text-white px-5 py-2 rounded-md font-semibold hover:bg-accent-hover focus-ring">
+          Go
+        </button>
+      </div>
+      <p id="date-range" class="mt-3 text-sm text-pretty text-muted">
+        {formatReadingDate(min)} through {formatReadingDate(max)}
+      </p>
+      {selected !== null && (
+        <p class="text-danger mt-2" role="alert">Choose a valid date in the range above.</p>
+      )}
+    </form>
+
+    <div class="prose text-left text-pretty">
       <p>
         Each day's readings are drawn from the Armenian Church's
         centuries-old lectionary tradition, connecting you to the same
@@ -48,134 +76,11 @@ const nextDay = shiftDate(today, +1);
         simple way to stay connected to the life of the Church.
       </p>
     </div>
-
-    <!-- Today's Readings CTA -->
-    <CtaButton
-      href={`/readings/${today}`}
-      text={`Today's Readings \u2192`}
-      class="inline-block mb-10 font-semibold"
-    />
-
-    <!-- Date picker -->
-    <div class="border border-border rounded-lg p-6 mb-6">
-      <label
-        for="reading-date"
-        class="block text-sm font-medium text-fg mb-2"
-      >
-        Or pick a date
-      </label>
-      <div class="flex gap-2 justify-center">
-        <input
-          type="date"
-          id="reading-date"
-          min="2024-01-01"
-          max={maxDate}
-          value={today}
-          class="block w-full max-w-xs rounded-md border-border shadow-xs focus:border-accent focus:ring-2 focus:ring-accent text-sm"
-        />
-        <button
-          id="go-date"
-          class="bg-accent text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-accent-hover transition-colors focus:ring-2 focus:ring-accent focus:outline-hidden"
-        >
-          Go
-        </button>
-      </div>
-      <p
-        id="date-error"
-        class="text-danger text-sm mt-2 hidden"
-        role="alert"
-      ></p>
-    </div>
-
-    <!-- Previous / Next links -->
-    <div class="flex justify-center gap-8 text-sm">
-      <a
-        href={`/readings/${prevDay}`}
-        rel="nofollow"
-        class="text-accent hover:underline"
-        aria-label={`Previous day: ${prevDay}`}
-      >
-        &larr; Previous Day
-      </a>
-      <a
-        href={`/readings/${nextDay}`}
-        rel="nofollow"
-        class="text-accent hover:underline"
-        aria-label={`Next day: ${nextDay}`}
-      >
-        Next Day &rarr;
-      </a>
-    </div>
-
-    <!-- Ecosystem context -->
-    <p class="text-xs text-muted mt-12">
+    <p class="text-sm text-muted mt-10">
       Part of the{" "}
-      <a
-        href="https://fastandpray.app"
-        class="text-accent-alt underline underline-offset-4"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Fast &amp; Pray
-      </a>{" "}
+      <a href="https://fastandpray.app" class="text-accent-alt underline underline-offset-4"
+        target="_blank" rel="noopener noreferrer">Fast &amp; Pray</a>{" "}
       app ecosystem.
     </p>
   </div>
 </Layout>
-
-<script>
-  const maxDate = document.getElementById("reading-date")?.getAttribute("max");
-  const input = document.getElementById("reading-date") as HTMLInputElement;
-  const goBtn = document.getElementById("go-date");
-  const errorEl = document.getElementById("date-error");
-
-  function validateAndNavigate() {
-    if (!input || !errorEl || !maxDate) return;
-
-    const val = input.value;
-    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-
-    // Reset error
-    errorEl.classList.add("hidden");
-    errorEl.textContent = "";
-
-    if (!datePattern.test(val)) {
-      errorEl.textContent = "Please enter a valid date (YYYY-MM-DD).";
-      errorEl.classList.remove("hidden");
-      return;
-    }
-
-    const parsed = new Date(val + "T12:00:00-07:00");
-
-    if (isNaN(parsed.getTime())) {
-      errorEl.textContent = "That date doesn't seem valid. Try again.";
-      errorEl.classList.remove("hidden");
-      return;
-    }
-
-    const min = new Date("2024-01-01T12:00:00-07:00");
-    const max = new Date(maxDate + "T12:00:00-07:00");
-
-    if (parsed < min) {
-      errorEl.textContent = "Readings are available from January 1, 2024 onward.";
-      errorEl.classList.remove("hidden");
-      return;
-    }
-
-    if (parsed > max) {
-      errorEl.textContent = "Choose a date no later than two weeks from today.";
-      errorEl.classList.remove("hidden");
-      return;
-    }
-
-    window.location.href = `/readings/${val}`;
-  }
-
-  goBtn?.addEventListener("click", validateAndNavigate);
-  input?.addEventListener("keydown", (e: KeyboardEvent) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      validateAndNavigate();
-    }
-  });
-</script>

@@ -4,10 +4,24 @@ import PageHeader from "../components/PageHeader.astro";
 ---
 <Layout pageTitle="Support • Fast & Pray">
   <PageHeader title="Support" mb={4} />
-  <div class="prose wrap-anywhere">
+  <div class="prose max-w-[60ch] text-pretty wrap-anywhere">
     <h2>Get help with the app</h2>
     <p>
-      Having trouble signing in or using Fast &amp; Pray? Email <a href="mailto:fastandpray@gmail.com?subject=Fast%20%26%20Pray%20app%20help">fastandpray@gmail.com</a>.
+      For help signing in, follow the steps to <a href="/blog/sign-in-with-apple-and-google/">sign in with Apple or Google</a>.
+    </p>
+    <details class="my-3">
+      <summary class="cursor-pointer py-3 font-semibold text-accent underline underline-offset-4">
+        Missing a fasting reminder?
+      </summary>
+      <ol>
+        <li>In Fast &amp; Pray, open <strong>Me</strong>, tap the gear, then choose <strong>Edit Profile</strong>.</li>
+        <li>Under <strong>Notification Settings</strong>, turn on <strong>Upcoming Fast Push Notifications</strong> for phone alerts or <strong>Receive Fast Reminders</strong> for email.</li>
+        <li>For Wednesday and Friday alerts, also turn on <strong>Include Weekly Fasts</strong>. Tap <strong>Save Profile</strong>.</li>
+      </ol>
+      <p>For phone alerts, check that your phone allows notifications from Fast &amp; Pray.</p>
+    </details>
+    <p>
+      Still need help? Email <a href="mailto:fastandpray@gmail.com?subject=Fast%20%26%20Pray%20app%20help">fastandpray@gmail.com</a>.
       Tell us whether you’re using iPhone, Android or the web and what went wrong.
       Please leave out passwords and sign-in codes.
     </p>

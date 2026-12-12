@@ -1,4 +1,5 @@
 ---
+import { iconTags } from "../../lib/iconTags";
 import Layout from "../../layouts/Layout.astro";
 import IconFeedbackModal from "../../components/IconFeedbackModal.astro";
 import PageHeader from "../../components/PageHeader.astro";
@@ -10,13 +11,14 @@ let icon: any = null;
 let error = false;
 
 try {
-  const res = await fetch(`${apiBase}/api/icons/${id}/`);
+  const res = await fetch(`${apiBase}/api/icons/${encodeURIComponent(id ?? "")}/`, { signal: AbortSignal.timeout(8000) });
   if (res.status === 404) {
     return Astro.redirect("/icons");
   }
   if (!res.ok) throw new Error();
   icon = await res.json();
 } catch (_) {
+  Astro.response.status = 502;
   error = true;
 }
 
@@ -31,12 +33,15 @@ const createdDate = icon?.created_at
 
 <Layout pageTitle={icon ? `${icon.title} • Icon Library` : "Icon • Fast & Pray"}>
   <div class="text-fg">
-    <a href="/icons" class="inline-flex items-center gap-1 text-sm text-accent hover:underline mb-6">
+    <a href="/icons" class="inline-flex min-h-11 items-center gap-1 text-sm text-accent underline underline-offset-4 mb-4">
       ← Back to Icon Library
     </a>
 
     {error ? (
-      <p class="text-danger py-16 text-center">Failed to load icon. Please try again.</p>
+      <div class="space-y-4">
+        <PageHeader title="We couldn’t load this icon" />
+        <a href={Astro.url.pathname} class="inline-flex items-center min-h-11 text-accent font-semibold underline underline-offset-4">Retry loading icon</a>
+      </div>
     ) : icon ? (
       <div class="flex flex-col md:flex-row gap-8">
         <!-- Image -->
@@ -55,7 +60,7 @@ const createdDate = icon?.created_at
         </div>
 
         <!-- Details -->
-        <div class="flex-1">
+        <div class="flex-1 min-w-0 wrap-anywhere">
           <PageHeader title={icon.title} mb={2} />
 
           {icon.church_name && (
@@ -66,12 +71,12 @@ const createdDate = icon?.created_at
             <div class="mb-6">
               <h2 class="text-xs uppercase tracking-widest text-muted mb-2">Tags</h2>
               <div class="flex flex-wrap gap-2">
-                {icon.tag_list.map((tag: string) => (
+                {iconTags(icon.tag_list).map(({ value, label }) => (
                   <a
-                    href={`/icons?tags=${encodeURIComponent(tag)}`}
-                    class="bg-accent-alt/10 text-accent-alt text-sm px-3 py-1 rounded-full hover:bg-accent-alt/20 transition"
+                    href={`/icons?tags=${encodeURIComponent(value)}`}
+                    class="inline-flex items-center min-h-11 bg-accent-alt/10 text-accent text-sm px-3 py-1 rounded-lg hover:bg-accent-alt/20 transition"
                   >
-                    {tag}
+                    {label}
                   </a>
                 ))}
               </div>
@@ -91,17 +96,3 @@ const createdDate = icon?.created_at
     ) : null}
   </div>
 </Layout>
-
-<script>
-  // Tag link fix — ensure /icons?tags= links resolve properly
-  (() => {
-    const links = document.querySelectorAll('a[href^="/icons?tags="]');
-    for (const link of links) {
-      const href = link.getAttribute("href");
-      const url = new URL(href, location.origin);
-      if (url.searchParams.has("tags")) {
-        link.setAttribute("href", url.pathname + url.search);
-      }
-    }
-  })();
-</script>

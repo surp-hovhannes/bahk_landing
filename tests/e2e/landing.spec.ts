@@ -14,7 +14,14 @@ test('desktop app destinations and daily Scripture work as native links', async 
   await expect(main.getByRole('link', { name: /Google Play/ })).toHaveAttribute('href', /^https:\/\/play\.google\.com\//);
   expect(images).toContain('/hero-header.webp');
   expect(images.some(path => path.startsWith('/screenshots/') || path.endsWith('.gif'))).toBe(false);
-  const reading = await main.getByRole('link', { name: 'Read today’s Scripture' }).getAttribute('href');
+  const hero = main.locator('section').filter({ has: page.getByRole('heading', { level: 1 }) });
+  await expect(hero.getByRole('link')).toHaveCount(3);
+  await expect(hero.locator('a[href^="/readings"]')).toHaveCount(0);
+  const fasting = main.locator('section').filter({ hasText: 'A day of fasting' });
+  const dailyLink = fasting.getByRole('link', { name: /Read today’s Scripture/ });
+  await expect(fasting.getByRole('link', { name: 'Choose a date' })).toHaveAttribute('href', '/readings/');
+  const reading = await dailyLink.getAttribute('href');
+  expect(reading).toBe('/readings/' + await dailyLink.locator('time').getAttribute('datetime'));
   expect(reading).toMatch(/^\/readings\/\d{4}-\d{2}-\d{2}$/);
   await page.goto('/readings');
   await expect(page.getByRole('link', { name: /Today's Readings/ })).toHaveAttribute('href', reading!);
@@ -67,7 +74,7 @@ test('page titles distinguish information pages and Support links directly to ap
   await expect(page.getByRole('link', { name: 'fastandpray@gmail.com' })).toHaveAttribute('href', /^mailto:fastandpray@gmail\.com/);
 });
 
-test('a tap below expanded Tools still activates the download link', async ({ browser }) => {
+test('a tap below expanded resources still activates the download link', async ({ browser }) => {
   const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
   try {
     await page.goto('/');
@@ -81,4 +88,67 @@ test('a tap below expanded Tools still activates the download link', async ({ br
   } finally {
     await page.close();
   }
+});
+
+test('team and source credits reflow with enlarged text and use small portraits', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ['/team/', '/prayer-attributions/']) {
+    await page.goto(path);
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    if (path === '/team/') {
+      const portraits = page.locator('main img[loading="lazy"]');
+      await expect(portraits).toHaveCount(3);
+      for (const portrait of await portraits.all()) {
+        await portrait.scrollIntoViewIfNeeded();
+        await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/-(96|192)\.webp$/);
+      }
+    }
+  }
+});
+
+test.describe('daily reading form without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('calendar submits the selected date with a GET request', async ({ page }) => {
+    await page.route('**/readings/2024-02-29', route => route.fulfill({ body: 'Selected reading' }));
+    await page.goto('/readings/');
+    await page.getByLabel('Or pick a date').fill('2024-02-29');
+    await page.getByRole('button', { name: 'Go', exact: true }).click();
+    await expect(page).toHaveURL(/\/readings\/2024-02-29$/);
+  });
+});
+
+test('feature and study pages return visitors to the same app choices', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('figcaption')).toContainText('Sample dates');
+  const reading = page.getByRole('link', { name: 'Read today’s Scripture' });
+  expect((await reading.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.getByRole('link', { name: /Explore the app/ }).click();
+  await expect(page).toHaveURL(/\/about\/?$/);
+  for (const destination of ['/about/', '/bible-studies/fast-of-elijah/']) {
+    await page.goto(destination);
+    await page.getByRole('main').getByRole('link', { name: 'Get the App' }).click();
+    await expect(page).toHaveURL(/\/#download$/);
+    await expect(page.getByRole('link', { name: 'Open the web app' })).toBeInViewport();
+  }
+});
+
+test('mobile navigation reflects open state and Support links to a published sign-in guide', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/support/');
+  await page.locator('nav').getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: 'Close menu' }).click();
+  await page.getByRole('link', { name: 'sign in with Apple or Google' }).click();
+  await expect(page.getByRole('heading', { name: /Sign in to Fast & Pray with Apple or Google/ })).toBeVisible();
+  await expect(page.locator('main time').first()).toHaveText('November 21, 2026');
+});
+
+test('reminder guidance is reachable from Support without leaving the site', async ({ page }) => {
+  await page.goto('/support/');
+  await page.getByText('Missing a fasting reminder?').press('Enter');
+  await expect(page.getByText('Upcoming Fast Push Notifications')).toBeVisible();
+  await expect(page.getByText('Receive Fast Reminders', { exact: true })).toBeVisible();
+  await expect(page.getByText('Save Profile', { exact: true })).toBeVisible();
 });

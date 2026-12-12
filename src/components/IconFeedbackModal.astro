@@ -9,7 +9,8 @@ const { apiBase, iconId } = Astro.props;
 <!-- Suggest Edit Button -->
 <button
   id="feedback-btn"
-  class="mt-6 inline-flex items-center gap-2 text-sm bg-surface border border-accent-alt/30 text-accent-alt px-4 py-2 rounded-lg hover:bg-accent-alt/5 hover:border-accent-alt/60 transition"
+  aria-haspopup="dialog"
+  class="mt-6 min-h-11 inline-flex items-center gap-2 text-sm bg-surface border border-accent-alt/30 text-accent-alt px-4 py-2 rounded-lg hover:bg-accent-alt/5 hover:border-accent-alt/60 transition"
   title="Suggest a correction or provide feedback about this icon"
 >
   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -19,85 +20,85 @@ const { apiBase, iconId } = Astro.props;
 </button>
 
 <!-- Feedback Modal -->
-<div id="feedback-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-  <div class="bg-surface rounded-2xl shadow-2xl max-w-lg w-full mx-4 max-h-[90vh] overflow-y-auto">
-    <!-- Header -->
-    <div class="flex items-center justify-between px-6 py-4 border-b border-border">
-      <h2 class="text-lg font-semibold text-fg">Suggest an Edit</h2>
-      <button id="modal-close" class="text-muted hover:text-fg transition p-1" aria-label="Close">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-        </svg>
-      </button>
+<dialog id="feedback-modal" aria-labelledby="feedback-title" class="m-auto w-[calc(100%_-_2rem)] max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl bg-surface text-fg shadow-2xl backdrop:bg-black/40">
+  <!-- Header -->
+  <div class="flex items-center justify-between px-6 py-4 border-b border-border">
+    <h2 id="feedback-title" class="text-lg font-semibold text-fg">Suggest an Edit</h2>
+    <button id="modal-close" class="text-muted hover:text-fg transition p-3" aria-label="Close">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Fields (hidden on success) -->
+  <div id="feedback-fields">
+    <!-- Honeypot -->
+    <div aria-hidden="true" style="position: absolute; left: -9999px;">
+      <input type="text" name="website" id="hp-field" tabindex="-1" autocomplete="off" />
     </div>
 
-    <!-- Fields (hidden on success) -->
-    <div id="feedback-fields">
-      <!-- Honeypot -->
-      <div aria-hidden="true" style="position: absolute; left: -9999px;">
-        <input type="text" name="website" id="hp-field" tabindex="-1" autocomplete="off" />
+    <form id="feedback-form" class="px-6 pb-6 space-y-4 pt-4">
+      <div>
+        <label for="feedback-type" class="block text-sm font-medium text-fg mb-1">What's wrong?</label>
+        <select id="feedback-type" required
+          class="min-h-11 w-full border border-muted rounded-lg px-3 py-2 text-sm text-fg focus-ring focus:border-transparent">
+          <option value="">Select a type…</option>
+          <option value="mislabel">Incorrect title or description</option>
+          <option value="suggested_tags">Suggest additional tags</option>
+          <option value="general">Other feedback</option>
+        </select>
       </div>
 
-      <form id="feedback-form" class="px-6 pb-6 space-y-4 pt-4">
-        <div>
-          <label for="feedback-type" class="block text-sm font-medium text-fg mb-1">What's wrong?</label>
-          <select id="feedback-type" required
-            class="w-full border border-border rounded-lg px-3 py-2 text-sm text-fg focus-ring focus:border-transparent">
-            <option value="">Select a type…</option>
-            <option value="mislabel">Incorrect title or description</option>
-            <option value="suggested_tags">Suggest additional tags</option>
-            <option value="general">Other feedback</option>
-          </select>
-        </div>
+      <div>
+        <label for="feedback-desc" class="block text-sm font-medium text-fg mb-1">
+          Description <span class="text-danger">*</span>
+        </label>
+        <textarea id="feedback-desc" aria-describedby="description-help" minlength="10" maxlength="2000" required rows="4"
+          placeholder="Describe the issue or suggestion in detail (10–2000 characters)"
+          class="min-h-11 w-full border border-muted rounded-lg px-3 py-2 text-sm text-fg focus-ring focus:border-transparent resize-y"></textarea>
+        <p id="description-help" class="text-xs text-muted mt-1">
+          At least 10 characters ·
+          <span id="desc-count">0</span> / 2000
+        </p>
+      </div>
 
-        <div>
-          <label for="feedback-desc" class="block text-sm font-medium text-fg mb-1">
-            Description <span class="text-danger">*</span>
-          </label>
-          <textarea id="feedback-desc" minlength="10" maxlength="2000" required rows="4"
-            placeholder="Describe the issue or suggestion in detail (10–2000 characters)"
-            class="w-full border border-border rounded-lg px-3 py-2 text-sm text-fg focus-ring focus:border-transparent resize-y"></textarea>
-          <p class="text-xs text-muted text-right mt-1">
-            <span id="desc-count">0</span> / 2000
-          </p>
-        </div>
+      <div id="suggested-tags-group" class="hidden">
+        <label for="feedback-tags" class="block text-sm font-medium text-fg mb-1">
+          Suggested Tags <span class="text-danger">*</span>
+        </label>
+        <input id="feedback-tags" type="text" placeholder="e.g. Theotokos, Virgin Mary, Hodegetria"
+          class="min-h-11 w-full border border-muted rounded-lg px-3 py-2 text-sm text-fg focus-ring focus:border-transparent" />
+        <p class="text-xs text-muted mt-1">Comma-separated tag names.</p>
+      </div>
 
-        <div id="suggested-tags-group" class="hidden">
-          <label for="feedback-tags" class="block text-sm font-medium text-fg mb-1">
-            Suggested Tags <span class="text-danger">*</span>
-          </label>
-          <input id="feedback-tags" type="text" placeholder="e.g. Theotokos, Virgin Mary, Hodegetria"
-            class="w-full border border-border rounded-lg px-3 py-2 text-sm text-fg focus-ring focus:border-transparent" />
-          <p class="text-xs text-muted mt-1">Comma-separated tag names.</p>
-        </div>
+      <div>
+        <label for="feedback-email" class="block text-sm font-medium text-fg mb-1">
+          Your Email <span class="text-muted font-normal">(optional)</span>
+        </label>
+        <input id="feedback-email" type="email" placeholder="you@example.com"
+          class="min-h-11 w-full border border-muted rounded-lg px-3 py-2 text-sm text-fg focus-ring focus:border-transparent" />
+        <p class="text-xs text-muted mt-1">Only used if we need to follow up.</p>
+      </div>
 
-        <div>
-          <label for="feedback-email" class="block text-sm font-medium text-fg mb-1">
-            Your Email <span class="text-muted font-normal">(optional)</span>
-          </label>
-          <input id="feedback-email" type="email" placeholder="you@example.com"
-            class="w-full border border-border rounded-lg px-3 py-2 text-sm text-fg focus-ring focus:border-transparent" />
-          <p class="text-xs text-muted mt-1">Only used if we need to follow up.</p>
-        </div>
+      <div id="feedback-error" role="alert" tabindex="-1" class="hidden bg-danger/10 text-danger text-sm px-4 py-3 rounded-lg border border-danger/30"></div>
 
-        <div id="feedback-error" class="hidden bg-danger/10 text-danger text-sm px-4 py-3 rounded-lg border border-danger/30"></div>
-
-        <button type="submit" id="feedback-submit"
-          class="w-full bg-accent-alt text-white font-medium py-2.5 rounded-lg text-sm hover:bg-accent transition disabled:opacity-50 disabled:cursor-not-allowed">
-          Submit Feedback
-        </button>
-      </form>
-    </div>
-
-    <div id="feedback-success" class="hidden px-6 pb-8 pt-4 text-center">
-      <svg class="w-12 h-12 mx-auto text-success mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-      </svg>
-      <p class="text-lg font-medium text-fg mb-1">Thank you!</p>
-      <p class="text-sm text-muted">Your feedback has been submitted. We'll review it shortly.</p>
-    </div>
+      <button type="submit" id="feedback-submit"
+        class="min-h-11 w-full bg-accent-alt text-white font-medium py-2.5 rounded-lg text-sm hover:bg-accent transition disabled:opacity-50 disabled:cursor-not-allowed">
+        Submit Feedback
+      </button>
+    </form>
   </div>
-</div>
+
+  <div id="feedback-success" tabindex="-1" role="status" class="hidden px-6 pb-8 pt-4 text-center">
+    <svg class="w-12 h-12 mx-auto text-success mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+    </svg>
+    <p class="text-lg font-medium text-fg mb-1">Thank you!</p>
+    <p class="text-sm text-muted">Your feedback has been submitted. We'll review it shortly.</p>
+    <button id="feedback-done" class="mt-5 min-h-11 rounded-lg px-5 bg-accent text-white">Done</button>
+  </div>
+</dialog>
 
 <script define:vars={{ apiBase, iconId }}>
   const feedbackBtn = document.getElementById("feedback-btn");
@@ -114,162 +115,85 @@ const { apiBase, iconId } = Astro.props;
   const descField = document.getElementById("feedback-desc");
   const descCount = document.getElementById("desc-count");
 
-  let focusableElements = [];
-  let firstFocusable = null;
-  let lastFocusable = null;
+  const tags = document.getElementById("feedback-tags");
+  const email = document.getElementById("feedback-email");
+  const done = document.getElementById("feedback-done");
 
-  function updateFocusable() {
-    if (!modal) return;
-    const all = modal.querySelectorAll(
-      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    );
-    focusableElements = Array.from(all).filter(el => el.offsetParent !== null);
-    firstFocusable = focusableElements[0] || null;
-    lastFocusable = focusableElements[focusableElements.length - 1] || null;
-  }
-
-  if (typeSelect) {
-    typeSelect.addEventListener("change", () => {
-      tagsGroup.classList.toggle("hidden", typeSelect.value !== "suggested_tags");
-    });
-  }
-
-  if (descField && descCount) {
-    descField.addEventListener("input", () => {
-      descCount.textContent = descField.value.length;
-    });
-  }
-
-  function openModal() {
-    modal.classList.remove("hidden");
-    modal.style.display = "flex";
-    document.body.style.overflow = "hidden";
-    updateFocusable();
-    if (firstFocusable) setTimeout(() => firstFocusable.focus(), 50);
-  }
-
-  function closeModal() {
-    modal.classList.add("hidden");
-    modal.style.display = "";
-    document.body.style.overflow = "";
-    if (feedbackBtn) feedbackBtn.focus();
-  }
-
-  if (feedbackBtn) feedbackBtn.addEventListener("click", openModal);
-  if (modalClose) modalClose.addEventListener("click", closeModal);
-
-  if (modal) {
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closeModal();
-    });
-  }
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal && !modal.classList.contains("hidden")) {
-      closeModal();
-    }
+  typeSelect.addEventListener("change", () => {
+    tags.required = typeSelect.value === "suggested_tags";
+    tagsGroup.classList.toggle("hidden", !tags.required);
+  });
+  descField.addEventListener("input", () => {
+    descCount.textContent = descField.value.length;
   });
 
-  if (modal) {
-    modal.addEventListener("keydown", (e) => {
-      if (e.key !== "Tab") return;
-      const isShift = e.shiftKey;
-      if (isShift && document.activeElement === firstFocusable) {
-        e.preventDefault();
-        lastFocusable?.focus();
-      } else if (!isShift && document.activeElement === lastFocusable) {
-        e.preventDefault();
-        firstFocusable?.focus();
-      }
-    });
+  feedbackBtn.addEventListener("click", () => {
+    modal.showModal();
+    if (!success.classList.contains("hidden")) success.focus();
+    else typeSelect.focus();
+  });
+  modalClose.addEventListener("click", () => modal.close());
+  done.addEventListener("click", () => modal.close());
+  modal.addEventListener("click", (event) => {
+    if (event.target !== modal) return;
+    const rect = modal.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) modal.close();
+  });
+  modal.addEventListener("close", () => {
+    if (!success.classList.contains("hidden")) {
+      form.reset();
+      success.classList.add("hidden");
+      fields.classList.remove("hidden");
+      tagsGroup.classList.add("hidden");
+      tags.required = false;
+      descCount.textContent = "0";
+    }
+    feedbackBtn.focus();
+  });
+
+  function showError(message) {
+    errorEl.textContent = message;
+    errorEl.classList.remove("hidden");
+    if (modal.open) errorEl.focus();
   }
 
-  function resetForm() {
-    form.reset();
-    success.classList.add("hidden");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (hpField.value) return modal.close();
+    if (submitBtn.disabled) return;
+    const description = descField.value.trim();
+    if (description.length < 10) return showError("Enter a description of at least 10 characters.");
+    if (tags.required && !tags.value.trim()) return showError("Enter at least one suggested tag.");
+
+    const payload = { feedback_type: typeSelect.value, description };
+    if (tags.required) payload.suggested_tags = tags.value.trim();
+    if (email.value.trim()) payload.submitter_email = email.value.trim();
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Submitting…";
     errorEl.classList.add("hidden");
-    fields.classList.remove("hidden");
-    tagsGroup.classList.add("hidden");
-    submitBtn.disabled = false;
-    submitBtn.classList.remove("hidden");
-    submitBtn.textContent = "Submit Feedback";
-    if (descCount) descCount.textContent = "0";
-  }
-
-  if (form) {
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (hpField.value) { closeModal(); return; }
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Submitting…";
-      errorEl.classList.add("hidden");
-
-      const feedback_type = typeSelect.value;
-      const description = descField.value.trim();
-      const suggestedTags = document.getElementById("feedback-tags")?.value.trim() || "";
-      const submitterEmail = document.getElementById("feedback-email")?.value.trim() || "";
-
-      if (!feedback_type) {
-        errorEl.textContent = "Please select a feedback type.";
-        errorEl.classList.remove("hidden");
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Submit Feedback";
-        return;
+    try {
+      const response = await fetch(`${apiBase}/api/icons/${iconId}/feedback/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        const fallback = response.status === 429
+          ? "Too many requests. Please try again later."
+          : "We couldn’t submit your feedback. Please try again.";
+        return showError(data?.detail || Object.values(data ?? {}).flat().find(Boolean) || fallback);
       }
-      if (description.length < 10) {
-        errorEl.textContent = "Description must be at least 10 characters.";
-        errorEl.classList.remove("hidden");
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Submit Feedback";
-        return;
-      }
-      if (feedback_type === "suggested_tags" && !suggestedTags) {
-        errorEl.textContent = "Please enter suggested tags.";
-        errorEl.classList.remove("hidden");
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Submit Feedback";
-        return;
-      }
-
-      const payload = { feedback_type, description };
-      if (suggestedTags) payload.suggested_tags = suggestedTags;
-      if (submitterEmail) payload.submitter_email = submitterEmail;
-
-      try {
-        const res = await fetch(`${apiBase}/api/icons/${iconId}/feedback/`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-
-        if (res.status === 429) {
-          const data = await res.json().catch(() => ({}));
-          errorEl.textContent = data.detail || "You've submitted too many requests. Please try again later.";
-          errorEl.classList.remove("hidden");
-          submitBtn.disabled = false;
-          submitBtn.textContent = "Submit Feedback";
-          return;
-        }
-        if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
-          errorEl.textContent = Object.values(data).flat().find(Boolean) || "Something went wrong.";
-          errorEl.classList.remove("hidden");
-          submitBtn.disabled = false;
-          submitBtn.textContent = "Submit Feedback";
-          return;
-        }
-
-        fields.classList.add("hidden");
-        success.classList.remove("hidden");
-        submitBtn.classList.add("hidden");
-        setTimeout(() => { closeModal(); resetForm(); }, 3000);
-      } catch (err) {
-        errorEl.textContent = "Network error. Please try again.";
-        errorEl.classList.remove("hidden");
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Submit Feedback";
-      }
-    });
-  }
+      fields.classList.add("hidden");
+      success.classList.remove("hidden");
+      if (modal.open) success.focus();
+    } catch {
+      showError("We couldn’t connect. Check your connection and try again.");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Submit Feedback";
+    }
+  });
 </script>

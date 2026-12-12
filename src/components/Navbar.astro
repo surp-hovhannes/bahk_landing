@@ -12,6 +12,11 @@ const tools = [
   ["/icons", "Icon Library"],
 ];
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+function current(href: string) {
+  if (path === href) return "page";
+  if (href !== "/" && path.startsWith(href + "/")) return "location";
+}
+const activeTool = tools.find(([href]) => current(href));
 ---
 
 <nav class="bg-primary text-white" aria-label="Main">
@@ -26,21 +31,24 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
       aria-label="Menu"
       aria-expanded="false"
       aria-controls="site-menu"
-      class="flex md:hidden size-11 items-center justify-center"
+      class="group flex md:hidden size-11 items-center justify-center"
     >
       <svg class="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
-        <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"></path>
+        <path class="group-aria-expanded:hidden" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"></path>
+        <path class="hidden group-aria-expanded:block" stroke-linecap="round" d="M5 5l14 14M19 5L5 19"></path>
       </svg>
     </button>
     <div id="site-menu" class="hidden w-full pb-3 md:w-auto md:flex md:items-center md:gap-5 md:pb-0">
       {pages.map(([href, label]) => (
-        <a href={href} class="block" aria-current={path === href ? "page" : undefined}>{label}</a>
+        <a href={href} class="block" aria-current={current(href)}>{label}</a>
       ))}
       <details class="relative">
-        <summary class="cursor-pointer py-3">Tools</summary>
+        <summary class:list={["cursor-pointer py-3", activeTool && "underline underline-offset-4"]}>
+          Readings &amp; resources{activeTool && <span class="sr-only">, current section {activeTool[1]}</span>}
+        </summary>
         <div class="bg-primary pl-4 md:absolute md:z-10 md:right-0 md:top-full md:rounded-b-lg md:w-max md:px-5 md:pb-3">
           {tools.map(([href, label]) => (
-            <a href={href} class="block" aria-current={path === href ? "page" : undefined}>{label}</a>
+            <a href={href} class="block" aria-current={current(href)}>{label}</a>
           ))}
         </div>
       </details>
@@ -76,6 +84,7 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
   if (toggle && menu && tools) {
     const setOpen = (open: boolean) => {
       toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Menu");
       menu.classList.toggle("hidden", !open);
       if (!open) tools.open = false;
     };
@@ -102,7 +111,9 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
       }
     });
     document.addEventListener("click", (event) => {
-      if (event.target instanceof Node && !tools.contains(event.target)) tools.open = false;
+      if (!(event.target instanceof Node)) return;
+      if (!tools.contains(event.target)) tools.open = false;
+      if (!menu.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
     });
   }
 </script>
