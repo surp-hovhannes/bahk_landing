@@ -8,17 +8,18 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
   <div class="text-fg">
     <PageHeader title="Fast & Pray Icon Library" mb={1} />
     <p class="text-muted mb-6 text-sm">
-      Browse and search our collection of icons.
+      Explore icons by title, saint or scene.
     </p>
 
     <!-- Search Bar -->
     <div class="flex items-center justify-between gap-2 mb-2">
-      <label for="search-input" class="text-sm font-semibold">Search icons</label>
+      <label id="search-label" for="search-input" class="text-sm font-semibold">Search icons</label>
       <button id="clear-search" class="min-h-11 text-sm text-accent underline underline-offset-4">Clear search</button>
     </div>
     <div class="grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] gap-2 mb-2">
       <input
         id="search-input"
+        enterkeyhint="search"
         autocomplete="off"
         aria-describedby="search-help"
         type="text"
@@ -40,11 +41,15 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
       </button>
     </div>
     <p id="search-help" class="text-sm text-muted mb-6 text-pretty">
-      Use <strong>Search</strong> for keywords like Nativity or St. Gregory. Use <strong>AI Match</strong> to describe an image in your own words.
+      Press Enter to search by title, like Nativity. For a description, choose AI Match.
     </p>
 
+    <button id="back-to-results" type="button" class="hidden min-h-11 text-accent font-semibold underline underline-offset-4 mb-2">
+      ← Back to previous results
+    </button>
+
     <!-- Status bar -->
-    <div id="status-bar" role="status" class="text-sm text-muted wrap-anywhere min-h-[1.25rem] mb-4"></div>
+    <div id="status-bar" role="status" tabindex="-1" class="scroll-mt-6 text-sm text-muted wrap-anywhere min-h-[1.25rem] mb-4"></div>
 
     <!-- Loading -->
     <div id="loading" role="status" class="hidden text-center py-16">
@@ -57,7 +62,7 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
     <!-- Empty state -->
     <div id="empty-state" class="hidden text-center py-16 text-muted">
       <p class="text-xl mb-1">No icons found.</p>
-      <p class="text-sm">Try a different search or use AI Match.</p>
+      <p id="empty-help" class="text-sm"></p>
     </div>
 
     <!-- Error state -->
@@ -111,6 +116,11 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
   // DOM refs
   const searchInput = document.getElementById("search-input");
   const clearBtn = document.getElementById("clear-search");
+  const searchLabel = document.getElementById("search-label");
+  const searchHelp = document.getElementById("search-help");
+  const keywordHelp = searchHelp.textContent.trim();
+  const backToResults = document.getElementById("back-to-results");
+  const emptyHelp = document.getElementById("empty-help");
   const searchBtn = document.getElementById("search-btn");
   const aiBtn = document.getElementById("ai-btn");
   const statusBar = document.getElementById("status-bar");
@@ -138,9 +148,25 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
     return `/icons/${encodeURIComponent(String(id ?? ""))}`;
   }
 
+  // Remember only the listing URL. Descriptions and matches stay in this page.
+  let previousListing = null;
+
+  function setMatchMode(active) {
+    searchBtn.classList.toggle("hidden", active);
+    aiBtn.classList.toggle("col-span-2", active);
+    aiBtn.classList.toggle("sm:col-span-1", active);
+    backToResults.classList.toggle("hidden", !active);
+    searchLabel.textContent = active ? "Describe an icon" : "Search icons";
+    searchInput.placeholder = active ? "Mary holding Jesus…" : "Search icons…";
+    searchHelp.textContent = active
+      ? "Press Enter to run AI Match again. Your description stays out of the page address."
+      : keywordHelp;
+  }
+
   let request;
   function setLoading(msg) {
     request?.abort();
+    retryBtn.onclick = null;
     request = new AbortController();
     statusBar.textContent = "";
     loadingMsg.textContent = msg;
@@ -153,6 +179,7 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
   }
 
   function setError(msg, retry) {
+    retryBtn.textContent = "Retry";
     retryBtn.onclick = retry;
     loading.classList.add("hidden");
     errorMsg.textContent = msg;
@@ -165,7 +192,7 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
     if (!confidence) return "";
     const dot = confidence === "high" ? "●" : confidence === "medium" ? "◐" : "○";
     const bgClass = confidence === "high" ? "bg-success/10 text-success" : confidence === "medium" ? "bg-warn/10 text-warn" : "bg-muted/10 text-muted";
-    return `<span class="${bgClass} text-xs px-2 py-0.5 rounded-full" aria-label="Confidence: ${escape(confidence)}" data-testid="confidence-badge">${dot} ${escape(confidence)}</span>`;
+    return `<span class="${bgClass} text-xs px-2 py-1 rounded-md" aria-label="Confidence: ${escape(confidence)}" data-testid="confidence-badge">${dot} ${escape(confidence)}</span>`;
   }
 
   function iconCardHtml(icon, confidence = null) {
@@ -174,14 +201,14 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
     const tagChips = tags
       .map(
         (t) =>
-          `<span class="bg-accent-alt/10 text-accent-alt text-xs px-2 py-0.5 rounded-full">${escape(t)}</span>`
+          `<span class="bg-accent-alt/10 text-accent-alt text-xs px-2 py-1 rounded-md">${escape(t)}</span>`
       )
       .join("");
 
     const imgSrc = icon.thumbnail_url || icon.image;
     const imgHtml = imgSrc
-      ? `<img src="${escape(imgSrc)}" alt="${escape(icon.title)}" loading="lazy" class="object-cover w-full h-full" />`
-      : `<div class="flex items-center justify-center w-full h-full text-2xl text-muted font-bold select-none">${escape(icon.title.charAt(0).toUpperCase())}</div>`;
+      ? `<img src="${escape(imgSrc)}" alt="" loading="lazy" class="object-cover w-full h-full" />`
+      : `<div aria-hidden="true" class="flex items-center justify-center w-full h-full text-2xl text-muted font-bold select-none">${escape(icon.title.charAt(0).toUpperCase())}</div>`;
 
     return `
       <a href="${path}" class="block bg-surface rounded-lg shadow-xs overflow-hidden border border-border hover:shadow-md transition">
@@ -202,6 +229,9 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
     loading.classList.add("hidden");
 
     if (!icons.length) {
+      emptyHelp.textContent = aiMatches
+        ? "Try a shorter description or return to search by title."
+        : "Try a different title or describe the scene with AI Match.";
       emptyState.classList.remove("hidden");
       resultsGrid.style.display = "none";
       return;
@@ -212,7 +242,6 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
 
     if (aiMatches) {
       resultsGrid.innerHTML = aiMatches
-        .filter((m) => m.icon)
         .map((m) => iconCardHtml(m.icon, m.confidence))
         .join("");
     } else {
@@ -230,9 +259,17 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
     if (currentTags) params.set("tags", currentTags);
 
     try {
-      const res = await fetch(`${apiBase}/api/icons/?${params}`, { signal });
+      const res = await fetch(`${apiBase}/api/icons/?${params}`, {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
+      });
+      if (res.status === 404 && page > 1 && !signal.aborted) {
+        setError("This page of results is no longer available.", () => navigate(currentSearch, currentTags));
+        retryBtn.textContent = "Show first page";
+        return;
+      }
       if (!res.ok) throw new Error(`Server error ${res.status}`);
       const data = await res.json();
+      if (signal.aborted) return;
 
       totalCount = data.count ?? 0;
       currentPage = page;
@@ -260,7 +297,18 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
   }
 
   async function doAiMatch(query) {
+    if (!previousListing) {
+      previousListing = location.href;
+      setMatchMode(true);
+      updateUrl("", "");
+    }
     if (!query) {
+      request?.abort();
+      loading.classList.add("hidden");
+      pagination.style.display = "none";
+      errorState.classList.add("hidden");
+      emptyState.classList.add("hidden");
+      resultsGrid.style.display = "none";
       statusBar.textContent = "Describe an icon to match, for example, Mary holding Jesus.";
       searchInput.setAttribute("aria-describedby", "search-help status-bar");
       searchInput.setAttribute("aria-invalid", "true");
@@ -270,26 +318,26 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
 
     searchInput.setAttribute("aria-describedby", "search-help");
     searchInput.removeAttribute("aria-invalid");
-    updateUrl("", "");
     const signal = setLoading("Finding the best matching icons…");
 
     try {
       const res = await fetch(`${apiBase}/api/icons/match/`, {
-        signal,
+        signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt: query, return_format: "full", max_results: 9 }),
       });
       if (!res.ok) throw new Error(`Server error ${res.status}`);
       const data = await res.json();
+      if (signal.aborted) return;
 
-      const matches = data.matches ?? [];
+      const matches = (data.matches ?? []).filter((match) => match.icon);
       statusBar.textContent =
         matches.length > 0
           ? `AI found ${matches.length} match${matches.length !== 1 ? "es" : ""} for "${query}"`
           : `No AI matches found for "${query}"`;
 
-      renderIcons(matches.map((m) => m.icon).filter(Boolean), matches);
+      renderIcons(matches.map((m) => m.icon), matches);
     } catch {
       if (!signal.aborted) setError("We couldn’t match your description to an icon.", () => doAiMatch(query));
     }
@@ -298,6 +346,8 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
   // Only ordinary searches are shareable. Never put an AI prompt in the URL
   // or automatically repeat a match request on reload.
   function restoreSearch() {
+    previousListing = null;
+    setMatchMode(false);
     const params = new URLSearchParams(location.search);
     currentTags = params.get("tags")?.trim() || "";
     currentSearch = currentTags ? "" : params.get("search")?.trim() || "";
@@ -328,17 +378,37 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
 
   searchBtn.addEventListener("click", search);
   searchInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.isComposing) search();
+    if (e.key !== "Enter" || e.isComposing) return;
+    e.preventDefault();
+    if (previousListing) doAiMatch(searchInput.value.trim());
+    else search();
+  });
+  backToResults.addEventListener("click", () => {
+    // A filtered listing pushed one entry when AI Match opened.
+    // Pop it instead of creating two identical entries in Back history.
+    if (previousListing && previousListing !== location.href) {
+      window.addEventListener("popstate", () => searchInput.focus(), { once: true });
+      history.back();
+    } else {
+      restoreSearch();
+      searchInput.focus();
+    }
   });
   clearBtn.addEventListener("click", () => {
     navigate("", "");
     searchInput.focus();
   });
   aiBtn.addEventListener("click", () => doAiMatch(searchInput.value.trim()));
+  function goToPage(page) {
+    navigate(currentSearch, currentTags, page);
+    statusBar.focus({ preventScroll: true });
+    statusBar.scrollIntoView({ block: "start" });
+  }
+
   prevBtn.addEventListener("click", () => {
-    if (currentPage > 1) navigate(currentSearch, currentTags, currentPage - 1);
+    if (currentPage > 1) goToPage(currentPage - 1);
   });
-  nextBtn.addEventListener("click", () => navigate(currentSearch, currentTags, currentPage + 1));
+  nextBtn.addEventListener("click", () => goToPage(currentPage + 1));
   window.addEventListener("popstate", restoreSearch);
   restoreSearch();
 </script>

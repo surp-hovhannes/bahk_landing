@@ -28,8 +28,8 @@ const today = getTodayInPacific();
           </a>
         </div>
       </div>
-      <div class="mt-6 flex flex-wrap items-baseline justify-center md:justify-start gap-x-3 gap-y-1">
-        <a class="text-accent font-semibold underline underline-offset-4" href={`/readings/${today}`}>
+      <div class="mt-4 flex flex-wrap items-baseline justify-center md:justify-start gap-x-3 gap-y-1">
+        <a class="inline-flex items-center min-h-11 text-accent font-semibold underline underline-offset-4" href={`/readings/${today}`}>
           Read today’s Scripture
         </a>
         <span class="text-sm text-muted"><time datetime={today}>{formatReadingDate(today)}</time> · Pacific time</span>
@@ -42,25 +42,25 @@ const today = getTodayInPacific();
     <div>
       <h2 class="text-3xl font-bold tracking-tight">A day of fasting</h2>
       <p class="mt-3 max-w-prose text-lg text-pretty">
-        Start with the day’s Scripture, set aside time for prayer, and mark
-        an act of charity on your daily checklist.
+        When the app reminds you that a fast is coming, choose a time
+        for prayer and a way to serve someone that day.
       </p>
-      <a href="/about" class="inline-block mt-4 text-accent font-semibold underline underline-offset-4">
-        Learn more about all features
+      <a href="/about" class="inline-flex items-center min-h-11 mt-3 text-accent font-semibold underline underline-offset-4">
+        Explore the app’s features
       </a>
     </div>
     <div class="space-y-6">
       <div>
-        <h3 class="text-xl font-bold">Daily Bible Readings</h3>
-        <p class="mt-1 text-pretty">Follow scripture selections according to the Armenian Apostolic Church calendar.</p>
+        <h3 class="text-xl font-bold">Read the day’s Scripture</h3>
+        <p class="mt-1 text-pretty"><a href="/readings/" class="text-accent underline underline-offset-4">Choose a date</a> to find the passages read in the Armenian Church.</p>
       </div>
       <div>
-        <h3 class="text-xl font-bold">Fasting Notifications</h3>
-        <p class="mt-1 text-pretty">Stay informed about church-designated fasting periods with timely alerts.</p>
+        <h3 class="text-xl font-bold">Make time for prayer</h3>
+        <p class="mt-1 text-pretty">Listen to a guided meditation or pray along with a short prayer in the app.</p>
       </div>
       <div>
-        <h3 class="text-xl font-bold">Guided Prayers</h3>
-        <p class="mt-1 text-pretty">Access prayers and guided meditations to support your daily prayer discipline.</p>
+        <h3 class="text-xl font-bold">Practice charity</h3>
+        <p class="mt-1 text-pretty">Bring a meal to a neighbor or call someone who is alone. Mark the act on your daily checklist.</p>
       </div>
     </div>
   </section>

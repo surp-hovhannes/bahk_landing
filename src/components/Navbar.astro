@@ -31,10 +31,11 @@ const activeTool = tools.find(([href]) => current(href));
       aria-label="Menu"
       aria-expanded="false"
       aria-controls="site-menu"
-      class="flex md:hidden size-11 items-center justify-center"
+      class="group flex md:hidden size-11 items-center justify-center"
     >
       <svg class="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
-        <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"></path>
+        <path class="group-aria-expanded:hidden" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"></path>
+        <path class="hidden group-aria-expanded:block" stroke-linecap="round" d="M5 5l14 14M19 5L5 19"></path>
       </svg>
     </button>
     <div id="site-menu" class="hidden w-full pb-3 md:w-auto md:flex md:items-center md:gap-5 md:pb-0">
@@ -83,6 +84,7 @@ const activeTool = tools.find(([href]) => current(href));
   if (toggle && menu && tools) {
     const setOpen = (open: boolean) => {
       toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Menu");
       menu.classList.toggle("hidden", !open);
       if (!open) tools.open = false;
     };
@@ -109,7 +111,9 @@ const activeTool = tools.find(([href]) => current(href));
       }
     });
     document.addEventListener("click", (event) => {
-      if (event.target instanceof Node && !tools.contains(event.target)) tools.open = false;
+      if (!(event.target instanceof Node)) return;
+      if (!tools.contains(event.target)) tools.open = false;
+      if (!menu.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
     });
   }
 </script>

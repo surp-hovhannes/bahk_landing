@@ -1,4 +1,5 @@
 ---
+import PublicationDate from "../../components/PublicationDate.astro";
 import Layout from "../../layouts/Layout.astro";
 import { render } from "astro:content";
 import { getPublishedPosts } from "../../lib/blog";
@@ -53,7 +54,7 @@ const { Content } = await render(entry);
       />
     )}
     <h1>{entry.data.title}</h1>
-    <p class="text-sm text-muted">{entry.data.pubDate.toLocaleDateString()}</p>
+    <p class="text-sm text-muted"><PublicationDate date={entry.data.pubDate} /></p>
     <Content />
   </article>
 </Layout>

@@ -111,3 +111,29 @@ test.describe('daily reading form without JavaScript', () => {
     await expect(page).toHaveURL(/\/readings\/2024-02-29$/);
   });
 });
+
+test('feature and study pages return visitors to the same app choices', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('figcaption')).toContainText('Sample dates');
+  const reading = page.getByRole('link', { name: 'Read today’s Scripture' });
+  expect((await reading.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.getByRole('link', { name: /Explore the app/ }).click();
+  await expect(page).toHaveURL(/\/about\/?$/);
+  for (const destination of ['/about/', '/bible-studies/fast-of-elijah/']) {
+    await page.goto(destination);
+    await page.getByRole('main').getByRole('link', { name: 'Get the App' }).click();
+    await expect(page).toHaveURL(/\/#download$/);
+    await expect(page.getByRole('link', { name: 'Open the web app' })).toBeInViewport();
+  }
+});
+
+test('mobile navigation reflects open state and Support links to a published sign-in guide', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/support/');
+  await page.locator('nav').getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: 'Close menu' }).click();
+  await page.getByRole('link', { name: 'sign in with Apple or Google' }).click();
+  await expect(page.getByRole('heading', { name: /Sign in to Fast & Pray with Apple or Google/ })).toBeVisible();
+  await expect(page.locator('main time').first()).toHaveText('November 21, 2026');
+});

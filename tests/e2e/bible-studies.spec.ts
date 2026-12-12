@@ -20,3 +20,15 @@ test('Bible study overview links to sessions and day navigation works', async ({
   await expect(page.getByText('Fast of Elijah · Day 2 of 5')).toBeVisible();
   await expect(page.getByRole('link', { name: /Day 1: The Spirit of Communion and Love/ })).toBeVisible();
 });
+
+test('the mobile study list uses optimized covers without requesting full-size JPEGs', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/bible-studies/');
+  const covers = page.locator('main img');
+  expect(await covers.count()).toBeGreaterThan(0);
+  for (const cover of await covers.all()) {
+    await cover.scrollIntoViewIfNeeded();
+    await cover.evaluate((image: HTMLImageElement) => image.decode());
+    expect(await cover.evaluate((image: HTMLImageElement) => image.currentSrc)).toMatch(/cover-480.*\.webp/);
+  }
+});

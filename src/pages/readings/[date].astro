@@ -327,6 +327,9 @@ const { previous, next } = calendar.adjacent(requestedDate);
       <div class="flex flex-wrap gap-x-5 font-semibold text-accent">
         {previous && <a href={`/readings/${previous}`} rel="nofollow" class="py-3 hover:underline">← Previous day</a>}
         <a href="/readings/#reading-date" class="py-3 underline underline-offset-4">Choose a date</a>
+        {hasValidDate && requestedDate !== calendar.today && (
+          <a href={`/readings/${calendar.today}`} rel="nofollow" class="py-3 hover:underline">Today</a>
+        )}
         {next && <a href={`/readings/${next}`} rel="nofollow" class="py-3 hover:underline">Next day →</a>}
       </div>
     </header>

@@ -176,3 +176,68 @@ test('tags, keywords and pagination survive history navigation and reload', asyn
   await expect(input).toHaveValue('');
   await expect(page.getByText('16 icons in the library')).toBeVisible();
 });
+
+test('AI Match keeps edits out of keyword URLs and returns to the last listing', async ({ page }) => {
+  const prompts: string[] = [];
+  const queries: string[] = [];
+  await page.route('https://api.fastandpray.app/api/icons/?**', route => {
+    queries.push(new URL(route.request().url()).search);
+    return route.fulfill({ json: { count: 16, previous: true, results: icons } });
+  });
+  await page.route('https://api.fastandpray.app/api/icons/match/', route => {
+    prompts.push(route.request().postDataJSON().prompt);
+    return route.fulfill({ json: { matches: [] } });
+  });
+  await page.goto('/icons/?tags=Feast&page=2');
+  await expect(page.getByText('Page 2 of 2')).toBeVisible();
+  const input = page.getByRole('textbox');
+  await input.fill('two saints');
+  await page.getByRole('button', { name: 'AI Match' }).click();
+  await expect(page.getByText(/Try a shorter description/)).toBeVisible();
+  await expect(input).toHaveAccessibleName('Describe an icon');
+  await input.fill('two saints together');
+  await input.press('Enter');
+  await expect(page.getByText('No AI matches found for "two saints together"')).toBeVisible();
+  expect(new URL(page.url()).search).toBe('');
+  expect(prompts).toEqual(['two saints', 'two saints together']);
+  await page.getByRole('button', { name: /Back to previous results/ }).click();
+  await expect(input).toHaveValue('Feast');
+  await expect(input).toBeFocused();
+  await expect(page.getByText('Page 2 of 2')).toBeVisible();
+  expect(queries).toEqual(['?page=2&tags=Feast', '?page=2&tags=Feast']);
+});
+
+test('AI Match guides empty input and does not repeat on reload', async ({ page }) => {
+  let calls = 0;
+  await page.route('https://api.fastandpray.app/api/icons/?**', route =>
+    route.fulfill({ json: { count: 2, results: icons } }));
+  await page.route('https://api.fastandpray.app/api/icons/match/', route => {
+    calls++;
+    return route.fulfill({ json: { matches: [] } });
+  });
+  await page.goto('/icons/');
+  await page.getByRole('button', { name: 'AI Match' }).click();
+  const input = page.getByRole('textbox');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveAccessibleDescription(/Describe an icon to match/);
+  await input.fill('one saint');
+  await input.press('Enter');
+  await expect(page.getByText(/No AI matches/)).toBeVisible();
+  await page.reload();
+  await expect(input).toHaveValue('');
+  await expect(page.getByText('2 icons in the library')).toBeVisible();
+  expect(calls).toBe(1);
+});
+
+test('expired result pages recover without losing the keyword', async ({ page }) => {
+  await page.route('https://api.fastandpray.app/api/icons/?**', route => {
+    const params = new URL(route.request().url()).searchParams;
+    return params.get('page') === '1'
+      ? route.fulfill({ json: { count: 2, results: icons } })
+      : route.fulfill({ status: 404 });
+  });
+  await page.goto('/icons/?search=Feast&page=30');
+  await page.getByRole('button', { name: 'Show first page' }).click();
+  await expect(page.getByText('2 results for "Feast"')).toBeVisible();
+  await expect(page).toHaveURL(/\?search=Feast$/);
+});

@@ -7,7 +7,10 @@ const slides = [
 ];
 ---
 
-<div class="grid grid-cols-[2.75rem_minmax(0,16rem)_2.75rem] w-full items-center justify-center md:block md:self-end md:overflow-hidden" data-preview data-slides={JSON.stringify(slides)}>
+<figure class="grid grid-cols-[2.75rem_minmax(0,16rem)_2.75rem] w-full items-center justify-center md:block md:self-end md:overflow-hidden" data-preview data-slides={JSON.stringify(slides)}>
+  <figcaption class="col-span-full mb-3 text-sm text-center font-semibold text-muted">
+    App preview · Sample dates
+  </figcaption>
   <button type="button" aria-label="Previous slide" class="invisible size-11 shrink-0 text-accent md:hidden">
     <svg class="mx-auto size-6" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
       <path d="M15 19l-7-7 7-7" stroke-linejoin="round" stroke-linecap="round"></path>
@@ -27,10 +30,10 @@ const slides = [
       <path d="M9 5l7 7-7 7" stroke-linejoin="round" stroke-linecap="round"></path>
     </svg>
   </button>
-  <span class="col-span-full mt-3 text-sm text-center text-muted tabular-nums md:hidden" aria-live="polite" aria-atomic="true">
+  <span class="col-span-full mt-3 text-sm text-center text-muted tabular-nums hidden" aria-live="polite" aria-atomic="true">
     1 of {slides.length}
   </span>
-</div>
+</figure>
 
 <script>
   const preview = document.querySelector<HTMLElement>("[data-preview]");
@@ -48,6 +51,7 @@ const slides = [
       status.textContent = `${index + 1} of ${slides.length}`;
     };
 
+    status.classList.replace("hidden", "md:hidden");
     preview.querySelectorAll("button").forEach((button, i) => {
       button.classList.remove("invisible");
       button.addEventListener("click", () => show(index + (i === 0 ? -1 : 1)));
