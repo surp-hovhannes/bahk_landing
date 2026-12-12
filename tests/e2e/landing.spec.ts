@@ -1,0 +1,68 @@
+import { expect, test } from '@playwright/test';
+
+test('desktop app destinations and daily Scripture work as native links', async ({ page }) => {
+  const images: string[] = [];
+  page.on('request', request => {
+    if (request.resourceType() === 'image') images.push(new URL(request.url()).pathname);
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'Open the web app' })).toHaveAttribute('href', 'https://web.fastandpray.app');
+  await expect(main.getByRole('link', { name: /App Store/ })).toHaveAttribute('href', /^https:\/\/apps\.apple\.com\//);
+  await expect(main.getByRole('link', { name: /Google Play/ })).toHaveAttribute('href', /^https:\/\/play\.google\.com\//);
+  expect(images).toContain('/hero-header.webp');
+  expect(images.some(path => path.startsWith('/screenshots/') || path.endsWith('.gif'))).toBe(false);
+  const reading = await main.getByRole('link', { name: 'Read today’s Scripture' }).getAttribute('href');
+  expect(reading).toMatch(/^\/readings\/\d{4}-\d{2}-\d{2}$/);
+  await page.goto('/readings');
+  await expect(page.getByRole('link', { name: /Today's Readings/ })).toHaveAttribute('href', reading!);
+});
+
+test('mobile navigation exposes tools and restores focus on Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  const toggle = nav.getByRole('button', { name: 'Menu' });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  const tools = nav.locator('summary');
+  await tools.press('Space');
+  for (const name of ['Daily Readings', 'Guided Bible Studies', 'Icon Library']) {
+    await expect(nav.getByRole('link', { name })).toBeVisible();
+  }
+  await page.keyboard.press('Escape');
+  await expect(tools).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('phone preview fetches only selected slides and fits narrow screens', async ({ page }) => {
+  const previews: string[] = [];
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/screenshots/') || path.includes('hero-header')) previews.push(path);
+  });
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/');
+  expect(previews).toEqual(['/screenshots/1.webp']);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.getByRole('button', { name: 'Next slide' }).click();
+  await expect(page.getByRole('img', { name: /Daily checklist/ })).toBeVisible();
+  await expect.poll(() => previews).toEqual(['/screenshots/1.webp', '/screenshots/2.webp']);
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('img', { name: /Fast of the Nativity/ })).toBeVisible();
+});
+
+test('page titles distinguish information pages and Support links directly to app help', async ({ page }) => {
+  for (const [path, title] of Object.entries({
+    about: 'About', team: 'Our Team', privacy: 'Privacy Policy', terms: 'Terms of Service', support: 'Support',
+  })) {
+    await page.goto('/' + path);
+    await expect(page).toHaveTitle(title + ' • Fast & Pray');
+  }
+  await expect(page.getByRole('link', { name: 'fastandpray@gmail.com' })).toHaveAttribute('href', /^mailto:fastandpray@gmail\.com/);
+});

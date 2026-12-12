@@ -2,15 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import CtaButton from "../../components/CtaButton.astro";
 import PageHeader from "../../components/PageHeader.astro";
-
-function getTodayInPacific(): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Los_Angeles",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-}
+import { getTodayInPacific } from "../../lib/readingDate";
 
 const today = getTodayInPacific();
 const maxDate = shiftDate(today, 14);
@@ -101,7 +93,7 @@ const nextDay = shiftDate(today, +1);
         href={`/readings/${prevDay}`}
         rel="nofollow"
         class="text-accent hover:underline"
-        aria-label="Previous day: {prevDay}"
+        aria-label={`Previous day: ${prevDay}`}
       >
         &larr; Previous Day
       </a>
@@ -109,7 +101,7 @@ const nextDay = shiftDate(today, +1);
         href={`/readings/${nextDay}`}
         rel="nofollow"
         class="text-accent hover:underline"
-        aria-label="Next day: {nextDay}"
+        aria-label={`Next day: ${nextDay}`}
       >
         Next Day &rarr;
       </a>
@@ -120,7 +112,7 @@ const nextDay = shiftDate(today, +1);
       Part of the{" "}
       <a
         href="https://fastandpray.app"
-        class="text-accent-alt hover:underline"
+        class="text-accent-alt underline underline-offset-4"
         target="_blank"
         rel="noopener noreferrer"
       >

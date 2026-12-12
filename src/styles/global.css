@@ -46,7 +46,7 @@
   /* Semantic */
   --success-oklch: 52% 0.14 145;         /* Tailwind green-700 */
   --warn-oklch:    68% 0.13 85;          /* Tailwind yellow-800 */
-  --danger-oklch:  64% 0.19 25;          /* Tailwind red-400 */
+  --danger-oklch:  48% 0.17 25;          /* error text on light surfaces */
 
   --success: oklch(var(--success-oklch));
   --warn:    oklch(var(--warn-oklch));
@@ -73,8 +73,8 @@
   --container-chrome:  80rem;  /* max-w-7xl — navbar/footer */
 
   /* CTA gradient — the single decisive flourish */
-  --cta-gradient: linear-gradient(to top, #B5244A, #E54670);
-  --cta-gradient-hover: linear-gradient(to bottom, #B5244A, #E54670);
+  --cta-gradient: linear-gradient(to top, #A21E40, #C52D55);
+  --cta-gradient-hover: linear-gradient(to bottom, #A21E40, #C52D55);
 }
 
 /* ============================================================

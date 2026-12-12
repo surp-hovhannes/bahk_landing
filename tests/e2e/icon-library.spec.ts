@@ -112,3 +112,13 @@ test('AI match posts the prompt and renders confidence badges', async ({ page })
   await expect(page.getByText('AI found 1 match for "baby Jesus icon"')).toBeVisible();
   await expect(page.getByTestId('confidence-badge')).toHaveText('● high');
 });
+
+test('search controls and the service error fit a narrow phone', async ({ page }) => {
+  await page.route('https://api.fastandpray.app/api/icons/?**', route => route.fulfill({ status: 503 }));
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/icons');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Search icons' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'AI Match' })).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
