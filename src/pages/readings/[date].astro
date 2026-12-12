@@ -366,7 +366,7 @@ const { previous, next } = calendar.adjacent(requestedDate);
                   id={typeof reading.id === "number" ? `reading-${reading.id}` : undefined}
                   class="reading-card border border-border rounded-lg p-4 md:p-6"
                 >
-                  <summary class="reading-summary flex items-center justify-between gap-4 rounded-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
+                  <summary class="reading-summary flex items-center justify-between gap-4 rounded-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg">
                     <h3 class="text-xl font-semibold">{formatReference(reading)}</h3>
                     <svg
                       class="reading-chevron h-5 w-5 shrink-0 text-muted transition-transform duration-200"

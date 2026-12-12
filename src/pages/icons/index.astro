@@ -28,13 +28,13 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
       />
       <button
         id="search-btn"
-        class="min-h-11 bg-fg text-white px-3 py-2 rounded-lg text-sm hover:bg-accent transition whitespace-nowrap"
+        class="min-h-11 bg-fg text-bg px-3 py-2 rounded-lg text-sm hover:bg-accent transition whitespace-nowrap"
       >
         Search
       </button>
       <button
         id="ai-btn"
-        class="min-h-11 bg-accent text-white px-3 py-2 rounded-lg text-sm hover:bg-accent-hover transition-colors"
+        class="min-h-11 bg-accent text-bg px-3 py-2 rounded-lg text-sm hover:bg-accent-hover transition-colors"
         title="AI-powered semantic search — describe what you're looking for in natural language"
       >
         AI Match
@@ -68,7 +68,7 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
     <!-- Error state -->
     <div id="error-state" role="alert" class="hidden text-center py-16 text-danger">
       <p id="error-msg" class="text-lg font-semibold"></p>
-      <button type="button" id="retry-btn" class="mt-4 rounded-lg px-5 py-3 bg-accent text-white hover:bg-accent-hover">
+      <button type="button" id="retry-btn" class="mt-4 rounded-lg px-5 py-3 bg-accent text-bg hover:bg-accent-hover">
         Retry
       </button>
     </div>
@@ -88,14 +88,14 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
     >
       <button
         id="prev-btn"
-        class="min-h-11 px-4 py-2 rounded-lg border border-fg text-fg text-sm disabled:opacity-30 disabled:cursor-not-allowed hover:enabled:bg-fg hover:enabled:text-white transition"
+        class="min-h-11 px-4 py-2 rounded-lg border border-fg text-fg text-sm disabled:opacity-30 disabled:cursor-not-allowed hover:enabled:bg-fg hover:enabled:text-bg transition"
       >
         ← Previous
       </button>
       <span id="page-info" class="text-sm text-muted"></span>
       <button
         id="next-btn"
-        class="min-h-11 px-4 py-2 rounded-lg border border-fg text-fg text-sm disabled:opacity-30 disabled:cursor-not-allowed hover:enabled:bg-fg hover:enabled:text-white transition"
+        class="min-h-11 px-4 py-2 rounded-lg border border-fg text-fg text-sm disabled:opacity-30 disabled:cursor-not-allowed hover:enabled:bg-fg hover:enabled:text-bg transition"
       >
         Next →
       </button>

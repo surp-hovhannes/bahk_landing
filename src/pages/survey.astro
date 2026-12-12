@@ -387,7 +387,7 @@ const followUpMappings = sections.flatMap((section) =>
                       ))}
                       {question.followUp && (
                         <div
-                          class="hidden space-y-2 rounded-md border border-accent/70 bg-white/50 p-3 md:p-4"
+                          class="hidden space-y-2 rounded-md border border-accent/70 bg-surface p-3 md:p-4"
                           data-followup-wrapper={question.id}
                           data-followup-input-id={question.followUp.id}
                           data-followup-show-for={JSON.stringify(question.followUp.showForOptions ?? [])}

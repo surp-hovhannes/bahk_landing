@@ -1,4 +1,6 @@
 ---
+import ThemePicker from "./ThemePicker.astro";
+
 const pages = [
   ["/", "Home"],
   ["/about", "About"],
@@ -38,7 +40,7 @@ const activeTool = tools.find(([href]) => current(href));
         <path class="hidden group-aria-expanded:block" stroke-linecap="round" d="M5 5l14 14M19 5L5 19"></path>
       </svg>
     </button>
-    <div id="site-menu" class="hidden w-full pb-3 md:w-auto md:flex md:items-center md:gap-5 md:pb-0">
+    <div id="site-menu" class="hidden w-full pb-3 md:w-auto md:flex md:items-center md:gap-3 lg:gap-5 md:pb-0">
       {pages.map(([href, label]) => (
         <a href={href} class="block" aria-current={current(href)}>{label}</a>
       ))}
@@ -53,6 +55,7 @@ const activeTool = tools.find(([href]) => current(href));
         </div>
       </details>
       <a href="/#download" class="block md:hidden">Get the App</a>
+      <ThemePicker />
     </div>
   </div>
 </nav>

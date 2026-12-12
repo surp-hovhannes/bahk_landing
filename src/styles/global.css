@@ -2,6 +2,18 @@
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
 
+/* An explicit preference wins. Otherwise follow the OS, including live changes. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
 /* ============================================================
    Fast & Pray — brand tokens
    Single source of truth. Mirror of brand-spec.md; Tailwind v4
@@ -11,6 +23,8 @@
    for traceability to the original source values.
    ============================================================ */
 :root {
+  color-scheme: light;
+
   /* Neutrals */
   --bg-oklch:            100% 0 0;       /* #FFFFFF */
   --surface-oklch:       100% 0 0;       /* #FFFFFF */
@@ -75,6 +89,24 @@
   /* CTA gradient — the single decisive flourish */
   --cta-gradient: linear-gradient(to top, #A21E40, #C52D55);
   --cta-gradient-hover: linear-gradient(to bottom, #A21E40, #C52D55);
+
+  /* Keep the maroon chrome and white-on-berry CTA in both themes.
+     On dark backgrounds, accents become rose and use --bg as their ink. */
+  @variant dark {
+    color-scheme: dark;
+    --bg-oklch:            17% 0.014 357;
+    --surface-oklch:       23% 0.018 357;
+    --fg-oklch:            96% 0.009 30;
+    --fg-muted-oklch:      86% 0.03 10;
+    --muted-oklch:         76% 0.016 350;
+    --border-oklch:        41% 0.024 355;
+    --accent-oklch:        82% 0.103 8;
+    --accent-hover-oklch:  89% 0.058 8;
+    --accent-alt-oklch:    76% 0.138 9;
+    --success-oklch:       82% 0.12 152;
+    --warn-oklch:          85% 0.12 85;
+    --danger-oklch:        80% 0.115 25;
+  }
 }
 
 /* ============================================================
@@ -176,6 +208,39 @@
   --tw-prose-counters: var(--fg-muted);
   --tw-prose-bullets: var(--accent);
   --tw-prose-quotes: var(--fg-muted);
+  --tw-prose-quote-borders: var(--accent);
+  --tw-prose-captions: var(--muted);
+  --tw-prose-lead: var(--fg-muted);
+  --tw-prose-code: var(--fg);
+  --tw-prose-kbd: var(--fg);
+  --tw-prose-hr: var(--border);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+}
+
+/* Override the forms plugin's white fields and fixed blue selection styles. */
+@layer base {
+  main :is(input:not([type="range"]), textarea, select) {
+    background-color: var(--surface);
+    color: var(--fg);
+  }
+
+  main :is(input, textarea)::placeholder {
+    color: var(--muted);
+  }
+
+  main input:is([type="checkbox"], [type="radio"]) {
+    appearance: auto;
+    accent-color: var(--accent-alt);
+    background: none;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  main select {
+    appearance: auto;
+    background-image: none;
+  }
 }
 
 body:has(dialog[open]) {
@@ -187,6 +252,13 @@ body:has(dialog[open]) {
   outline-offset: 3px;
 }
 
+/* A gap keeps the ring distinct on solid accent buttons. */
+button.focus-ring:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
 body > footer a:focus-visible {
-  outline-color: var(--surface);
+  outline-color: white;
 }

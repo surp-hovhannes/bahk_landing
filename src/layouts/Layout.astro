@@ -7,9 +7,22 @@ const title = pageTitle ?? (frontmatter?.title ? `${frontmatter.title} • Fast 
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="bg-bg text-fg">
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      // Apply an explicit choice before styles load. CSS handles System, even without JS.
+      try {
+        const theme = localStorage.getItem("fast-and-pray-theme");
+        if (theme === "dark" || theme === "light") {
+          document.documentElement.dataset.theme = theme;
+          document.querySelector('meta[name="color-scheme"]').content = theme;
+        }
+      } catch {
+        // Storage may be blocked.
+      }
+    </script>
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/app-icon-1024.png" />
@@ -28,7 +41,7 @@ const title = pageTitle ?? (frontmatter?.title ? `${frontmatter.title} • Fast 
     <Navbar />
     <main id="main" tabindex="-1"
       class:list={[
-        "w-full grow mx-auto my-6 md:my-12 p-3 md:p-6 bg-surface rounded-lg",
+        "w-full grow mx-auto my-6 md:my-12 p-3 md:p-6 bg-bg rounded-lg",
         wide ? "max-w-6xl" : "max-w-content",
       ]}
     >

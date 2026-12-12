@@ -84,7 +84,7 @@ const { apiBase, iconId } = Astro.props;
       <div id="feedback-error" role="alert" tabindex="-1" class="hidden bg-danger/10 text-danger text-sm px-4 py-3 rounded-lg border border-danger/30"></div>
 
       <button type="submit" id="feedback-submit"
-        class="min-h-11 w-full bg-accent-alt text-white font-medium py-2.5 rounded-lg text-sm hover:bg-accent transition disabled:opacity-50 disabled:cursor-not-allowed">
+        class="min-h-11 w-full bg-accent-alt text-bg font-medium py-2.5 rounded-lg text-sm hover:bg-accent transition disabled:opacity-50 disabled:cursor-not-allowed">
         Submit Feedback
       </button>
     </form>
@@ -96,7 +96,7 @@ const { apiBase, iconId } = Astro.props;
     </svg>
     <p class="text-lg font-medium text-fg mb-1">Thank you!</p>
     <p class="text-sm text-muted">Your feedback has been submitted. We'll review it shortly.</p>
-    <button id="feedback-done" class="mt-5 min-h-11 rounded-lg px-5 bg-accent text-white">Done</button>
+    <button id="feedback-done" class="mt-5 min-h-11 rounded-lg px-5 bg-accent text-bg">Done</button>
   </div>
 </dialog>
 
