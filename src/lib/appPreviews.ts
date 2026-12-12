@@ -1,6 +1,6 @@
-// Cropped app screens from bahk_react_native/docs/qa/shadows/android-fasts-after.jpg
-// and the published stills in fast-with-a-focus, find-prayers-for-your-intention
-// and share-your-fast. The desktop hero pairs the calendar and prayer set.
+// Tour crops from bahk_react_native/docs/qa/shadows/android-fasts-after.jpg
+// and published stills in fast-with-a-focus, find-prayers-for-your-intention
+// and share-your-fast.
 export const appPreviews = {
   calendar: {
     src: "/screenshots/calendar.webp",

@@ -12,8 +12,13 @@ test('desktop app destinations and daily Scripture work as native links', async 
   await expect(main.getByRole('link', { name: 'Open the web app' })).toHaveAttribute('href', 'https://web.fastandpray.app');
   await expect(main.getByRole('link', { name: /App Store/ })).toHaveAttribute('href', /^https:\/\/apps\.apple\.com\//);
   await expect(main.getByRole('link', { name: /Google Play/ })).toHaveAttribute('href', /^https:\/\/play\.google\.com\//);
-  expect(images).toContain('/hero-header.webp');
-  expect(images.some(path => path.startsWith('/screenshots/') || path.endsWith('.gif'))).toBe(false);
+  const screens = page.locator('[data-preview] img');
+  await expect(screens).toHaveCount(2);
+  await screens.evaluateAll(nodes => Promise.all(nodes.map(node => (node as HTMLImageElement).decode())));
+  expect(images.filter(path => path.startsWith('/screenshots/')).sort()).toEqual([
+    '/screenshots/checklist.webp', '/screenshots/fasts.webp',
+  ]);
+  expect(images.some(path => path.includes('hero-header') || path.endsWith('.gif'))).toBe(false);
   const hero = main.locator('section').filter({ has: page.getByRole('heading', { level: 1 }) });
   await expect(hero.getByRole('link')).toHaveCount(3);
   await expect(hero.locator('a[href^="/readings"]')).toHaveCount(0);
@@ -55,13 +60,38 @@ test('phone preview fetches only selected slides and fits narrow screens', async
   });
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/');
-  expect(previews).toEqual(['/screenshots/calendar.webp']);
+  expect(previews).toEqual(['/screenshots/fasts.webp']);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.getByRole('button', { name: 'Next slide' }).click();
-  await expect(page.getByRole('img', { name: /intention form/ })).toBeVisible();
-  await expect.poll(() => previews).toEqual(['/screenshots/calendar.webp', '/screenshots/intention.webp']);
+  await expect(page.getByRole('img', { name: /Daily checklist/ })).toBeVisible();
+  await expect.poll(() => previews).toEqual(['/screenshots/fasts.webp', '/screenshots/checklist.webp']);
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByRole('img', { name: /Fast of Hisnak/ })).toBeVisible();
+  await expect(page.locator('[data-preview] [aria-live]')).toContainText('1 of 2');
+  await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test('touch swipes change screens and resizing restores the calendar', async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto('/');
+    const preview = page.locator('[data-preview]');
+    await preview.scrollIntoViewIfNeeded();
+    const box = (await preview.getByRole('img').boundingBox())!;
+    const session = await page.context().newCDPSession(page);
+    const point = (x: number) => ({ x: box.x + box.width * x, y: box.y + box.height / 2 });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(0.8)] });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(0.2)] });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(preview.getByRole('img', { name: /Daily checklist/ })).toBeVisible();
+    await page.setViewportSize({ width: 1024, height: 844 });
+    await expect(preview.getByRole('img')).toHaveCount(2);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(preview.getByRole('img', { name: /Fast of Hisnak/ })).toBeVisible();
+  } finally {
+    await page.close();
+  }
 });
 
 test('page titles distinguish information pages and Support links directly to app help', async ({ page }) => {
