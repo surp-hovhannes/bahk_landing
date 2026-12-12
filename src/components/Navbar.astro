@@ -3,7 +3,7 @@ import ThemePicker from "./ThemePicker.astro";
 
 const pages = [
   ["/", "Home"],
-  ["/about", "About"],
+  ["/about", "Features"],
   ["/blog", "Blog"],
   ["/team", "Our Team"],
   ["/support", "Support"],
@@ -12,6 +12,7 @@ const tools = [
   ["/readings", "Daily Readings"],
   ["/bible-studies", "Guided Bible Studies"],
   ["/icons", "Icon Library"],
+  ["/embeddables", "Website widgets"],
 ];
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 function current(href: string) {
@@ -40,7 +41,7 @@ const activeTool = tools.find(([href]) => current(href));
         <path class="hidden group-aria-expanded:block" stroke-linecap="round" d="M5 5l14 14M19 5L5 19"></path>
       </svg>
     </button>
-    <div id="site-menu" class="hidden w-full pb-3 md:w-auto md:flex md:items-center md:gap-3 lg:gap-5 md:pb-0">
+    <div id="site-menu" class="hidden w-full pb-3 md:w-auto md:flex md:flex-wrap md:justify-end md:items-center md:gap-3 lg:gap-5 md:pb-0">
       {pages.map(([href, label]) => (
         <a href={href} class="block" aria-current={current(href)}>{label}</a>
       ))}

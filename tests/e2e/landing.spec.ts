@@ -66,7 +66,7 @@ test('phone preview fetches only selected slides and fits narrow screens', async
 
 test('page titles distinguish information pages and Support links directly to app help', async ({ page }) => {
   for (const [path, title] of Object.entries({
-    about: 'About', team: 'Our Team', privacy: 'Privacy Policy', terms: 'Terms of Service', support: 'Support',
+    about: 'Features', team: 'Our Team', privacy: 'Privacy Policy', terms: 'Terms of Service', support: 'Support',
   })) {
     await page.goto('/' + path);
     await expect(page).toHaveTitle(title + ' • Fast & Pray');
