@@ -17,7 +17,7 @@ test('survey validates required sections, reveals follow-ups, and submits payloa
   await expect(page.getByText('Section 1 of 6')).toBeVisible();
 
   await page.getByLabel('Less than 1 month').check();
-  await page.getByLabel('Daily').check();
+  await page.getByRole('radio', { name: 'Daily', exact: true }).check();
   await page.getByLabel('Consistent but seeking deeper growth').check();
   await page.getByLabel('Armenian Apostolic').check();
   await page.getByRole('button', { name: 'Next Section' }).click();
@@ -60,4 +60,21 @@ test('survey validates required sections, reveals follow-ups, and submits payloa
     q24: 'Never',
     q27: 'Yes, anonymously',
   });
+});
+
+test('survey labels choice groups and focuses the new section in both directions', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await page.goto('/survey');
+  await page.getByRole('radiogroup', { name: /How long have you/ }).getByLabel('Less than 1 month').check();
+  await page.getByRole('radio', { name: 'Daily', exact: true }).check();
+  await page.getByLabel('Consistent but seeking deeper growth').check();
+  await page.getByRole('button', { name: 'Next Section' }).click();
+  const second = page.getByText('Section B: Spiritual Impact');
+  await expect(second).toBeFocused();
+  await expect(second).toBeInViewport({ ratio: 1 });
+  await page.getByRole('button', { name: 'Back' }).click();
+  const first = page.getByText('Section A: About You');
+  await expect(first).toBeFocused();
+  await expect(first).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('radio', { name: 'Daily', exact: true })).toBeChecked();
 });

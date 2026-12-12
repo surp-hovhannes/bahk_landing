@@ -1,8 +1,9 @@
 ---
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
-import "../styles/global.css"; // Add this import
-const { pageTitle } = Astro.props;
+import "../styles/global.css";
+const { pageTitle, frontmatter, wide = false } = Astro.props;
+const title = pageTitle ?? (frontmatter?.title ? `${frontmatter.title} • Fast & Pray` : "Fast & Pray");
 ---
 
 <!doctype html>
@@ -13,7 +14,7 @@ const { pageTitle } = Astro.props;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/app-icon-1024.png" />
     <meta name="generator" content={Astro.generator} />
-    <title>{pageTitle ?? 'Fast & Pray'}</title>
+    <title>{title}</title>
     {Astro.slots.has('meta') && <slot name="meta" />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,7 +26,10 @@ const { pageTitle } = Astro.props;
   <body class="font-sans">
     <Navbar />
     <main
-      class="max-w-content mx-auto my-6 md:my-12 p-3 md:p-6 bg-surface rounded-lg"
+      class:list={[
+        "mx-auto my-6 md:my-12 p-3 md:p-6 bg-surface rounded-lg",
+        wide ? "max-w-6xl" : "max-w-content",
+      ]}
     >
       <slot />
     </main>

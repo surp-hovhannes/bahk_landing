@@ -1,84 +1,108 @@
 ---
-// Navbar logic if needed
+const pages = [
+  ["/", "Home"],
+  ["/about", "About"],
+  ["/blog", "Blog"],
+  ["/team", "Our Team"],
+  ["/support", "Support"],
+];
+const tools = [
+  ["/readings", "Daily Readings"],
+  ["/bible-studies", "Guided Bible Studies"],
+  ["/icons", "Icon Library"],
+];
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 ---
 
-<nav class="bg-color-primary text-white">
-  <div
-    class="max-w-chrome mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16"
-  >
-    <!-- Logo -->
-    <a href="/" class="text-2xl font-bold">
-      <img src="/app-icon-1024.png" alt="Fast & Pray Logo" class="w-12 h-12" />
+<nav class="bg-primary text-white" aria-label="Main">
+  <div class="max-w-chrome mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-between items-center">
+    <a href="/" class="flex items-center gap-2 h-16 text-xl font-bold">
+      <img src="/favicon.svg" alt="" width="36" height="36" />
+      Fast &amp; Pray
     </a>
-    <!-- Navigation Links -->
-    <div class="hidden md:flex space-x-6">
-      <a href="/" class="hover:text-muted-on-dark">Home</a>
-      <a href="/about" class="hover:text-muted-on-dark">About</a>
-      <a href="/blog" class="hover:text-muted-on-dark">Blog</a>
-      <a href="/team" class="hover:text-muted-on-dark">Our Team</a>
-      <a href="/support" class="hover:text-muted-on-dark">Support</a>
-    </div>
-    <!-- Mobile Menu Button -->
     <button
       id="menu-toggle"
-      class="md:hidden text-muted-on-dark hover:text-white focus-ring"
+      type="button"
+      aria-label="Menu"
+      aria-expanded="false"
+      aria-controls="site-menu"
+      class="flex md:hidden size-11 items-center justify-center"
     >
-      <!-- Menu Icon -->
-      <svg
-        class="h-6 w-6"
-        fill="none"
-        stroke="currentColor"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        stroke-width="2"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          d="M4 6h16M4 12h16M4 18h16"></path>
+      <svg class="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"></path>
       </svg>
     </button>
-  </div>
-  <!-- Mobile Dropdown -->
-  <div id="mobile-menu" class="hidden md:hidden">
-    <a href="/" class="block px-4 py-2 hover:bg-primary-hover">Home</a>
-    <a href="/about" class="block px-4 py-2 hover:bg-primary-hover">About</a>
-    <a href="/blog" class="block px-4 py-2 hover:bg-primary-hover">Blog</a>
-    <a href="/team" class="block px-4 py-2 hover:bg-primary-hover">Our Team</a>
-    <a href="/support" class="block px-4 py-2 hover:bg-primary-hover">Support</a>
-    <a href="#" class="app-download-link block px-4 py-2 hover:bg-primary-hover"
-      >Get the App</a
-    >
+    <div id="site-menu" class="hidden w-full pb-3 md:w-auto md:flex md:items-center md:gap-5 md:pb-0">
+      {pages.map(([href, label]) => (
+        <a href={href} class="block" aria-current={path === href ? "page" : undefined}>{label}</a>
+      ))}
+      <details class="relative">
+        <summary class="cursor-pointer py-3">Tools</summary>
+        <div class="bg-primary pl-4 md:absolute md:z-10 md:right-0 md:top-full md:rounded-b-lg md:w-max md:px-5 md:pb-3">
+          {tools.map(([href, label]) => (
+            <a href={href} class="block" aria-current={path === href ? "page" : undefined}>{label}</a>
+          ))}
+        </div>
+      </details>
+      <a href="/#download" class="block md:hidden">Get the App</a>
+    </div>
   </div>
 </nav>
-<script>
-  function redirectToAppStore(event) {
-    event.preventDefault();
-    const userAgent = navigator.userAgent || navigator.vendor;
-    const iosLink = "https://apps.apple.com/us/app/fast-pray/id6739975074";
-    const androidLink =
-      "https://play.google.com/store/apps/details?id=com.stjohn.bahk";
-    const webLink = "https://web.fastandpray.app";
 
-    // Type-safe iOS detection
-    if (/iPad|iPhone|iPod/.test(userAgent)) {
-      window.location.href = iosLink;
-    } else if (/android/i.test(userAgent)) {
-      window.location.href = androidLink;
-    } else {
-      window.location.href = webLink; // goes to web version just in case
-    }
+<style>
+  @media (scripting: none) {
+    #menu-toggle { display: none; }
+    #site-menu { display: flex; flex-wrap: wrap; gap: 1rem; }
   }
+  #site-menu a {
+    padding-block: 0.75rem;
+  }
+  nav :is(a, summary):hover,
+  nav [aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  nav :focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+  }
+</style>
 
-  // Attach event listener to all links with the class 'app-download-link'
-  var appDownloadLinks = document.querySelectorAll(".app-download-link");
-  appDownloadLinks.forEach(function (link) {
-    link.addEventListener("click", redirectToAppStore);
-  });
-
+<script>
   const toggle = document.getElementById("menu-toggle");
-  const menu = document.getElementById("mobile-menu");
-  if (toggle && menu) {
-    toggle.addEventListener("click", () => menu.classList.toggle("hidden"));
+  const menu = document.getElementById("site-menu");
+  const tools = menu?.querySelector("details");
+
+  if (toggle && menu && tools) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      menu.classList.toggle("hidden", !open);
+      if (!open) tools.open = false;
+    };
+
+    matchMedia("(min-width: 48rem)").addEventListener("change", () => setOpen(false));
+    toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+    menu.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest("a")) setOpen(false);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      if (tools.open) {
+        tools.open = false;
+        tools.querySelector("summary")?.focus();
+      } else if (toggle.getAttribute("aria-expanded") === "true") {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    tools.addEventListener("focusout", (event) => {
+      // Closing the inline list on focusout can move a tapped link before click.
+      if (matchMedia("(min-width: 48rem)").matches && event.relatedTarget instanceof Node && !tools.contains(event.relatedTarget)) {
+        tools.open = false;
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (event.target instanceof Node && !tools.contains(event.target)) tools.open = false;
+    });
   }
 </script>

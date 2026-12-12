@@ -38,7 +38,7 @@ test('packaged Netlify handler renders pages, content collections, and source li
   assert.equal(config.path, '/*');
   assert.equal(config.preferStatic, true);
   for (const [path, text] of [
-    ['/', 'Download the App'],
+    ['/', 'Open the web app'],
     ['/prayer-attributions/', 'Thomas J. Samuelian'],
     ['/bible-studies/', 'Guided Bible Studies'],
     ['/bible-studies/fast-of-elijah/', 'Sessions'],
