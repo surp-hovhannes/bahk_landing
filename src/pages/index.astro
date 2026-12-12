@@ -28,12 +28,6 @@ const today = getTodayInPacific();
           </a>
         </div>
       </div>
-      <div class="mt-4 flex flex-wrap items-baseline justify-center md:justify-start gap-x-3 gap-y-1">
-        <a class="inline-flex items-center min-h-11 text-accent font-semibold underline underline-offset-4" href={`/readings/${today}`}>
-          Read today’s Scripture
-        </a>
-        <span class="text-sm text-muted"><time datetime={today}>{formatReadingDate(today)}</time> · Pacific time</span>
-      </div>
     </div>
     <HeroGraphic />
   </section>
@@ -52,7 +46,19 @@ const today = getTodayInPacific();
     <div class="space-y-6">
       <div>
         <h3 class="text-xl font-bold">Read the day’s Scripture</h3>
-        <p class="mt-1 text-pretty"><a href="/readings/" class="text-accent underline underline-offset-4">Choose a date</a> to find the passages read in the Armenian Church.</p>
+        <div class="flex flex-wrap items-center gap-x-5">
+          <span class="inline-flex flex-wrap items-center gap-x-2">
+            <a
+              href={`/readings/${today}`}
+              class="inline-flex min-h-11 items-center text-accent underline underline-offset-4"
+            >
+              <span class="sr-only">Read today’s Scripture for&nbsp;</span>
+              <time datetime={today}>{formatReadingDate(today)}</time>
+            </a>
+            <span class="text-sm text-muted">Pacific time</span>
+          </span>
+          <a href="/readings/" class="inline-flex min-h-11 items-center text-accent underline underline-offset-4">Choose a date</a>
+        </div>
       </div>
       <div>
         <h3 class="text-xl font-bold">Make time for prayer</h3>

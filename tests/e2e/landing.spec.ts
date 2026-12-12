@@ -14,7 +14,14 @@ test('desktop app destinations and daily Scripture work as native links', async 
   await expect(main.getByRole('link', { name: /Google Play/ })).toHaveAttribute('href', /^https:\/\/play\.google\.com\//);
   expect(images).toContain('/hero-header.webp');
   expect(images.some(path => path.startsWith('/screenshots/') || path.endsWith('.gif'))).toBe(false);
-  const reading = await main.getByRole('link', { name: 'Read today’s Scripture' }).getAttribute('href');
+  const hero = main.locator('section').filter({ has: page.getByRole('heading', { level: 1 }) });
+  await expect(hero.getByRole('link')).toHaveCount(3);
+  await expect(hero.locator('a[href^="/readings"]')).toHaveCount(0);
+  const fasting = main.locator('section').filter({ hasText: 'A day of fasting' });
+  const dailyLink = fasting.getByRole('link', { name: /Read today’s Scripture/ });
+  await expect(fasting.getByRole('link', { name: 'Choose a date' })).toHaveAttribute('href', '/readings/');
+  const reading = await dailyLink.getAttribute('href');
+  expect(reading).toBe('/readings/' + await dailyLink.locator('time').getAttribute('datetime'));
   expect(reading).toMatch(/^\/readings\/\d{4}-\d{2}-\d{2}$/);
   await page.goto('/readings');
   await expect(page.getByRole('link', { name: /Today's Readings/ })).toHaveAttribute('href', reading!);
