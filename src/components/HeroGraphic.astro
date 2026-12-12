@@ -1,66 +1,145 @@
 ---
-import { appPreviews } from "../lib/appPreviews";
-
-const slides = Object.values(appPreviews);
+// Full-screen WebP exports from the Fast & Pray iPhone simulator. Keep the
+// 402 × 874 screen ratio so replacements fit the frame without cropping.
+const screens = [
+  { src: "/screenshots/fasts.webp", alt: "Fasts calendar showing the Fast of Hisnak and weekly fasts" },
+  { src: "/screenshots/checklist.webp", alt: "Daily checklist with morning prayer, Scripture, charity and evening prayer" },
+];
 ---
 
-<figure class="grid grid-cols-[2.75rem_minmax(0,16rem)_2.75rem] w-full items-center justify-center md:block md:pb-12" data-preview data-slides={JSON.stringify(slides)}>
-  <figcaption class="col-span-full mb-3 text-sm text-center font-semibold text-muted">
+<figure class="grid w-full min-w-0 grid-cols-[2.75rem_minmax(0,14rem)_2.75rem] items-center justify-center gap-y-4 md:block md:pb-10" data-preview>
+  <figcaption class="col-span-full text-center text-sm font-semibold text-muted md:mb-4">
     App preview · Sample dates
-    <span class="sr-only hidden md:inline">{appPreviews.prayer.alt}</span>
   </figcaption>
-  <button type="button" aria-label="Previous slide" class="invisible size-11 shrink-0 text-accent md:hidden">
+  <button type="button" aria-label="Previous slide" class="invisible size-11 text-accent md:hidden">
     <svg class="mx-auto size-6" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
       <path d="M15 19l-7-7 7-7" stroke-linejoin="round" stroke-linecap="round"></path>
     </svg>
   </button>
-  <picture class="block min-w-0 max-w-64 md:max-w-none">
-    <source media="(min-width: 48rem)" srcset="/hero-header.webp" width="726" height="417" />
-    <img
-      src={slides[0].src}
-      alt={slides[0].alt}
-      width="370" height="396" fetchpriority="high"
-      class="w-full rounded-2xl md:rounded-none"
-    />
-  </picture>
-  <button type="button" aria-label="Next slide" class="invisible size-11 shrink-0 text-accent md:hidden">
+  <div class="phones relative mx-auto w-full">
+    {screens.map(({ src, alt }, index) => (
+      <div class="phone" data-active={index === 0 ? "" : undefined}>
+        <img src={src} alt={alt} width="603" height="1311" draggable="false"
+          loading={index === 0 ? "eager" : "lazy"} fetchpriority={index === 0 ? "high" : "auto"} />
+        <svg aria-hidden="true" class="absolute top-[2.4%] left-1/2 w-[29%] -translate-x-1/2" viewBox="0 0 120 36">
+          <rect width="120" height="36" rx="18" fill="#060507" />
+          <circle cx="102" cy="18" r="6" fill="#14141d" />
+          <circle cx="103" cy="17" r="3" fill="#242438" />
+        </svg>
+      </div>
+    ))}
+  </div>
+  <button type="button" aria-label="Next slide" class="invisible size-11 text-accent md:hidden">
     <svg class="mx-auto size-6" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
       <path d="M9 5l7 7-7 7" stroke-linejoin="round" stroke-linecap="round"></path>
     </svg>
   </button>
-  <span class="col-span-full mt-3 text-sm text-center text-muted tabular-nums hidden" aria-live="polite" aria-atomic="true">
-    1 of {slides.length}
-    <span class="sr-only">{slides[0].alt}</span>
+  <span class="col-span-full text-center text-sm text-muted tabular-nums hidden" aria-live="polite" aria-atomic="true">
+    1 of {screens.length}
   </span>
 </figure>
 
-<script>
-  const preview = document.querySelector<HTMLElement>("[data-preview]");
-  const image = preview?.querySelector("img");
-  const status = preview?.querySelector("[aria-live]");
-  const description = status?.querySelector("span");
-
-  if (preview && image && status && description) {
-    const slides: { src: string; alt: string }[] = JSON.parse(preview.dataset.slides!);
-    let index = 0;
-
-    const show = (next: number) => {
-      index = (next + slides.length) % slides.length;
-      image.src = slides[index].src;
-      image.alt = slides[index].alt;
-      description.textContent = image.alt;
-      status.replaceChildren(`${index + 1} of ${slides.length} `, description);
-    };
-
-    status.classList.replace("hidden", "md:hidden");
-    preview.querySelectorAll("button").forEach((button, i) => {
-      button.classList.remove("invisible");
-      button.addEventListener("click", () => show(index + (i === 0 ? -1 : 1)));
-    });
-    preview.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowLeft") show(index - 1);
-      if (event.key === "ArrowRight") show(index + 1);
-    });
-    matchMedia("(min-width: 48rem)").addEventListener("change", () => show(0));
+<style>
+  .phones {
+    aspect-ratio: 426 / 898;
+    touch-action: pan-y pinch-zoom;
+    isolation: isolate;
   }
+
+  /* Size the metal rim, bezel and screen corners relative to the phone. */
+  .phone {
+    position: absolute;
+    inset: 0;
+    border-radius: 16.4% / 7.8%;
+    background: linear-gradient(115deg, #665e59, #f6ede4 12%, #857974 28%, #dfd3c8 65%, #645c59 88%, #eee3d8);
+    box-shadow:
+      inset 0 0 0 1px light-dark(#4a4342, #ede4dc80),
+      0 3px 6px light-dark(#290a1326, #0005),
+      0 16px 28px -10px light-dark(#290a1340, #000a);
+  }
+
+  .phone::before {
+    content: "";
+    position: absolute;
+    inset: 0.5% 1%;
+    border-radius: 15.8% / 7.5%;
+    background: #090809;
+  }
+
+  .phone img {
+    position: absolute;
+    inset: 1.34% 2.82%;
+    width: 94.36%;
+    height: 97.32%;
+    border-radius: 14.5% / 6.7%;
+  }
+
+  @media (width < 48rem) {
+    .phone:not([data-active]) { display: none; }
+  }
+
+  @media (width >= 48rem) {
+    .phones {
+      max-width: 32rem;
+      aspect-ratio: 1;
+      touch-action: auto;
+    }
+
+    .phone {
+      inset: 3% auto auto 8.5%;
+      width: 43%;
+      aspect-ratio: 426 / 898;
+      transform: rotate(-5deg);
+      z-index: 1;
+    }
+
+    .phone + .phone {
+      inset: auto 9.5% 3% auto;
+      width: 40%;
+      transform: rotate(5deg);
+      z-index: 0;
+    }
+  }
+</style>
+
+<script>
+  const preview = document.querySelector<HTMLElement>("[data-preview]")!;
+  const stage = preview.querySelector<HTMLElement>(".phones")!;
+  const phones = stage.querySelectorAll<HTMLElement>(".phone");
+  const status = preview.querySelector<HTMLElement>("[aria-live]")!;
+  const desktop = matchMedia("(min-width: 48rem)");
+  let index = 0;
+
+  function show(next: number) {
+    phones[index].removeAttribute("data-active");
+    index = (next + phones.length) % phones.length;
+    phones[index].setAttribute("data-active", "");
+    const description = document.createElement("span");
+    description.className = "sr-only";
+    description.textContent = phones[index].querySelector("img")!.alt;
+    status.replaceChildren(`${index + 1} of ${phones.length} `, description);
+  }
+
+  status.classList.replace("hidden", "md:hidden");
+  preview.querySelectorAll("button").forEach((button, i) => {
+    button.classList.remove("invisible");
+    button.addEventListener("click", () => show(index + (i === 0 ? -1 : 1)));
+  });
+  preview.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") show(index - 1);
+    if (event.key === "ArrowRight") show(index + 1);
+  });
+
+  let startX = 0;
+  stage.addEventListener("pointerdown", (event) => {
+    if (desktop.matches || !event.isPrimary) return;
+    startX = event.clientX;
+    stage.setPointerCapture(event.pointerId);
+  });
+  stage.addEventListener("pointerup", (event) => {
+    if (!event.isPrimary || desktop.matches || !stage.hasPointerCapture(event.pointerId)) return;
+    const distance = event.clientX - startX;
+    if (Math.abs(distance) >= 36) show(index + (distance < 0 ? 1 : -1));
+  });
+  desktop.addEventListener("change", () => show(0));
 </script>
