@@ -3,9 +3,9 @@ layout: ../layouts/Layout.astro
 title: About
 ---
 
-<div class="prose">   
+<div class="prose mx-auto text-pretty wrap-anywhere">
 
-## Your Spiritual Fasting Companion
+# Your Spiritual Fasting Companion
 
 Fast & Pray is your companion in building a healthy and fulfilling personal spiritual practice in the tradition of the _Armenian Apostolic Church_. Join a global community of fasters, receive notifications about church-designed fasting periods, and track daily habits like praying, reading the Bible, and doing charity.
 

@@ -12,6 +12,11 @@ const tools = [
   ["/icons", "Icon Library"],
 ];
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+function current(href: string) {
+  if (path === href) return "page";
+  if (href !== "/" && path.startsWith(href + "/")) return "location";
+}
+const activeTool = tools.find(([href]) => current(href));
 ---
 
 <nav class="bg-primary text-white" aria-label="Main">
@@ -34,13 +39,15 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
     </button>
     <div id="site-menu" class="hidden w-full pb-3 md:w-auto md:flex md:items-center md:gap-5 md:pb-0">
       {pages.map(([href, label]) => (
-        <a href={href} class="block" aria-current={path === href ? "page" : undefined}>{label}</a>
+        <a href={href} class="block" aria-current={current(href)}>{label}</a>
       ))}
       <details class="relative">
-        <summary class="cursor-pointer py-3">Tools</summary>
+        <summary class:list={["cursor-pointer py-3", activeTool && "underline underline-offset-4"]}>
+          Tools{activeTool && <span class="sr-only">, current section {activeTool[1]}</span>}
+        </summary>
         <div class="bg-primary pl-4 md:absolute md:z-10 md:right-0 md:top-full md:rounded-b-lg md:w-max md:px-5 md:pb-3">
           {tools.map(([href, label]) => (
-            <a href={href} class="block" aria-current={path === href ? "page" : undefined}>{label}</a>
+            <a href={href} class="block" aria-current={current(href)}>{label}</a>
           ))}
         </div>
       </details>

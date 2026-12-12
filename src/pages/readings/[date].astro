@@ -1,4 +1,5 @@
 ---
+import { formatReadingDate, isReadingDate, readingCalendar } from "../../lib/readingDate";
 import Layout from "../../layouts/Layout.astro";
 
 const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
@@ -83,15 +84,6 @@ function isLectionaryResponse(value: unknown): value is LectionaryResponse {
 }
 
 const rawDate = Astro.params.date;
-
-function isValidDateSlug(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return false;
-  }
-
-  const parsed = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
-}
 
 function formatReference(reading: Reading): string {
   const book = reading.book ?? "Reading";
@@ -244,14 +236,9 @@ function buildDisplayGroups(
   return groups.filter((group) => group.readings.length > 0);
 }
 
-function shiftDate(value: string, days: number): string {
-  const parsed = new Date(`${value}T00:00:00Z`);
-  parsed.setUTCDate(parsed.getUTCDate() + days);
-  return parsed.toISOString().slice(0, 10);
-}
-
 const requestedDate = typeof rawDate === "string" ? rawDate : "";
-const hasValidDate = isValidDateSlug(requestedDate);
+const hasValidDate = isReadingDate(requestedDate);
+const calendar = readingCalendar();
 
 let legacyPayload: ReadingsResponse | null = null;
 let lectionaryPayload: LectionaryResponse | null = null;
@@ -260,7 +247,7 @@ let noticeMessage: string | null = null;
 
 if (!hasValidDate) {
   Astro.response.status = 400;
-  errorMessage = "Invalid date. Use /readings/YYYY-MM-DD.";
+  errorMessage = "Invalid date. Choose a date from the calendar to find a reading.";
 } else {
   const lectionaryEndpoint = new URL("/readings", lectionaryApiBase);
   lectionaryEndpoint.searchParams.set("date", requestedDate);
@@ -274,6 +261,7 @@ if (!hasValidDate) {
     const [lectionaryResult, textResult] = await Promise.allSettled([
       fetch(lectionaryEndpoint.toString(), {
         headers: { accept: "application/json" },
+        signal: AbortSignal.timeout(8000),
       }).then(async (response) => {
         if (!response.ok) {
           throw new Error("Lectionary service request failed.");
@@ -282,6 +270,7 @@ if (!hasValidDate) {
       }),
       fetch(textEndpoint.toString(), {
         headers: { accept: "application/json" },
+        signal: AbortSignal.timeout(8000),
       }).then(async (response) => {
         if (!response.ok) {
           throw new Error("Scripture text service request failed.");
@@ -300,15 +289,15 @@ if (!hasValidDate) {
 
     if (!lectionaryPayload && !legacyPayload) {
       Astro.response.status = 502;
-      errorMessage = "Could not load readings from either readings service.";
+      errorMessage = "We couldn’t load the readings for this day. Please try again.";
     } else if (!lectionaryPayload) {
-      noticeMessage = "Reading categories could not be loaded; showing available readings.";
+      noticeMessage = "Reading categories could not be loaded. Available readings are shown below.";
     } else if (!legacyPayload) {
       noticeMessage = "Reading references loaded, but scripture text and context are unavailable right now.";
     }
   } catch {
     Astro.response.status = 502;
-    errorMessage = "Could not load readings.";
+    errorMessage = "We couldn’t load the readings for this day. Please try again.";
   }
 }
 
@@ -321,29 +310,25 @@ const displayedGroups = lectionaryPayload
 const pageTitle = hasValidDate
   ? `Readings for ${requestedDate} • Fast & Pray`
   : "Readings • Fast & Pray";
-const previousDate = hasValidDate ? shiftDate(requestedDate, -1) : "";
-const nextDate = hasValidDate ? shiftDate(requestedDate, 1) : "";
+// Preserve bookmarked readings beyond the picker range without generating unbounded links.
+const { previous, next } = calendar.adjacent(requestedDate);
 ---
 
 <Layout pageTitle={pageTitle}>
   <meta name="robots" content="noindex, nofollow" slot="meta" />
-  <section class="space-y-6">
+  <section class="space-y-6 max-w-[68ch] mx-auto wrap-anywhere">
     <header class="space-y-3">
       <h1 class="text-3xl font-bold">Daily Readings</h1>
-      <p class="text-fg">
-        Date:
-        <code class="bg-surface px-2 py-1 rounded">{requestedDate || "unknown"}</code>
-      </p>
       {hasValidDate && (
-        <div class="flex gap-4 text-sm">
-          <a href={`/readings/${previousDate}`} rel="nofollow" class="text-accent hover:underline">
-            Previous day
-          </a>
-          <a href={`/readings/${nextDate}`} rel="nofollow" class="text-accent hover:underline">
-            Next day
-          </a>
-        </div>
+        <p class="text-lg font-semibold text-fg">
+          <time datetime={requestedDate}>{formatReadingDate(requestedDate)}</time> · Pacific time
+        </p>
       )}
+      <div class="flex flex-wrap gap-x-5 font-semibold text-accent">
+        {previous && <a href={`/readings/${previous}`} rel="nofollow" class="py-3 hover:underline">← Previous day</a>}
+        <a href="/readings/#reading-date" class="py-3 underline underline-offset-4">Choose a date</a>
+        {next && <a href={`/readings/${next}`} rel="nofollow" class="py-3 hover:underline">Next day →</a>}
+      </div>
     </header>
 
     {noticeMessage && (
@@ -352,9 +337,16 @@ const nextDate = hasValidDate ? shiftDate(requestedDate, 1) : "";
       </p>
     )}
 
-    {errorMessage ? (
-       <p class="rounded-md border border-danger/40 bg-danger/10 p-4 text-danger">{errorMessage}</p>
-    ) : displayedGroups.length > 0 ? (
+    {errorMessage && (
+      <p class="rounded-md border border-danger/40 bg-danger/10 p-4 text-danger">{errorMessage}</p>
+    )}
+    {(noticeMessage || (errorMessage && hasValidDate)) && (
+      <a class="inline-block text-accent font-semibold underline underline-offset-4" href={`/readings/${requestedDate}/`}>
+        Retry loading readings
+      </a>
+    )}
+
+    {!errorMessage && (displayedGroups.length > 0 ? (
       <div class="space-y-8">
         {displayedGroups.map((group) => (
           <section class="space-y-3" aria-label={group.category}>
@@ -420,7 +412,7 @@ const nextDate = hasValidDate ? shiftDate(requestedDate, 1) : "";
       <p class="rounded-md border border-border bg-surface p-4 text-fg">
         No readings were returned for this date.
       </p>
-    )}
+    ))}
   </section>
 </Layout>
 
@@ -428,7 +420,12 @@ const nextDate = hasValidDate ? shiftDate(requestedDate, 1) : "";
   // Links like /readings/2026-10-20#reading-3184 (used by the embeddable
   // readings widget) target a collapsed card: open it, then bring it into view.
   function openLinkedReading() {
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    let id: string;
+    try {
+      id = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      return;
+    }
     if (!id.startsWith("reading-")) return;
     const card = document.getElementById(id);
     if (!(card instanceof HTMLDetailsElement)) return;

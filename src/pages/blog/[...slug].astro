@@ -44,7 +44,7 @@ const { Content } = await render(entry);
     )}
     <meta name="twitter:card" content="summary_large_image" />
   </Fragment>
-  <article class="prose prose-slate max-w-none">
+  <article class="prose prose-slate max-w-[60ch] mx-auto text-pretty wrap-anywhere">
     {entry.data.heroImage && (
       <img 
         src={entry.data.heroImage.src || entry.data.heroImage} 

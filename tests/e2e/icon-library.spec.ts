@@ -43,7 +43,7 @@ test('icon library loads, searches, and renders API results', async ({ page }) =
   await expect(page.getByRole('link', { name: /Nativity of Christ/ })).toBeVisible();
 
   await page.getByPlaceholder(/Search icons/).fill('Gregory');
-  await page.getByRole('button', { name: 'Search' }).click();
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
 
   await expect.poll(() => requestedSearch).toBe('Gregory');
   await expect(page.getByText('2 results for "Gregory"')).toBeVisible();
@@ -100,7 +100,7 @@ test('AI match posts the prompt and renders confidence badges', async ({ page })
     });
   });
 
-  await page.goto('/icons');
+  await page.goto('/icons?search=Gregory');
   await page.getByPlaceholder(/Search icons/).fill('baby Jesus icon');
   await page.getByRole('button', { name: /AI Match/ }).click();
 
@@ -110,6 +110,7 @@ test('AI match posts the prompt and renders confidence badges', async ({ page })
     max_results: 9,
   });
   await expect(page.getByText('AI found 1 match for "baby Jesus icon"')).toBeVisible();
+  expect(new URL(page.url()).search).toBe('');
   await expect(page.getByTestId('confidence-badge')).toHaveText('● high');
 });
 
@@ -146,4 +147,32 @@ test('retry retains the failed page and AI Match prompt', async ({ page }) => {
   await retry.click();
   await expect(page.getByText('AI found 1 match for "Nativity"')).toBeVisible();
   expect(prompts).toEqual(['Nativity', 'Nativity']);
+});
+
+test('tags, keywords and pagination survive history navigation and reload', async ({ page }) => {
+  await page.route('https://api.fastandpray.app/api/icons/?**', route => {
+    const params = new URL(route.request().url()).searchParams;
+    const second = params.get('page') === '2';
+    return route.fulfill({ json: {
+      count: 16, next: !second, previous: second, results: [icons[second ? 1 : 0]],
+    } });
+  });
+  await page.goto('/icons/?tags=Feast');
+  const input = page.getByRole('textbox', { name: 'Search icons' });
+  await expect(input).toHaveValue('Feast');
+  await input.fill('St. Gregory');
+  await input.press('Enter');
+  await expect(page.getByText('16 results for "St. Gregory"')).toBeVisible();
+  await page.getByRole('button', { name: /Next/ }).click();
+  await expect(page).toHaveURL(/search=St\.\+Gregory&page=2/);
+  await page.reload();
+  await expect(page.getByText('Page 2 of 2')).toBeVisible();
+  await expect(input).toHaveValue('St. Gregory');
+  await page.goBack();
+  await expect(page.getByText('Page 1 of 2')).toBeVisible();
+  await page.goBack();
+  await expect(input).toHaveValue('Feast');
+  await page.getByRole('button', { name: 'Clear search' }).click();
+  await expect(input).toHaveValue('');
+  await expect(page.getByText('16 icons in the library')).toBeVisible();
 });

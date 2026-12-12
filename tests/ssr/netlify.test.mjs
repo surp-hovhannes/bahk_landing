@@ -7,9 +7,11 @@ const { default: handler, config } = await import('../../.netlify/v1/functions/s
 const origin = 'https://fastandpray.app';
 const nativeFetch = globalThis.fetch;
 const apiRequests = [];
+let readingsOffline = false;
 globalThis.fetch = async (input, options) => {
   const url = new URL(input instanceof Request ? input.url : input);
   apiRequests.push(url.href);
+  if (readingsOffline && url.pathname.includes('readings')) return new Response(null, { status: 503 });
   assert.equal(options?.method ?? (input instanceof Request ? input.method : 'GET'), 'GET');
   if (url.origin === 'https://api.fastandpray.app') {
     if (url.pathname === '/api/icons/101/') {
@@ -117,4 +119,34 @@ test('prerendered blog and public SVG ship alongside the SSR function', async ()
 
 test('unknown routes return 404 from the generated function', async () => {
   assert.equal((await request('/missing-maintenance-smoke-route/')).status, 404);
+});
+
+test('the reading form redirects within bounds and preserves older bookmarks', async () => {
+  const selected = await request('/readings/?date=2024-01-01');
+  assert.equal(selected.status, 302);
+  assert.equal(selected.headers.get('location'), '/readings/2024-01-01');
+  const first = await (await request('/readings/2024-01-01')).text();
+  assert.ok(first.includes('Next day'));
+  assert.ok(!first.includes('Previous day'));
+  for (const date of ['2023-12-31', '2026-02-30', '9999-01-01']) {
+    const invalid = await request('/readings/?date=' + date);
+    assert.equal(invalid.status, 400);
+    assert.match(await invalid.text(), /Choose a valid date/);
+  }
+  const bookmarked = await request('/readings/2023-12-31');
+  assert.equal(bookmarked.status, 200);
+  assert.doesNotMatch(await bookmarked.text(), /Previous day|Next day/);
+});
+
+test('a readings outage offers retry and a way back to the calendar', async () => {
+  readingsOffline = true;
+  try {
+    const response = await request('/readings/2026-11-23/');
+    assert.equal(response.status, 502);
+    const html = await response.text();
+    assert.match(html, /Retry loading readings/);
+    assert.ok(html.includes('href="/readings/#reading-date"'));
+  } finally {
+    readingsOffline = false;
+  }
 });

@@ -10,13 +10,16 @@ import PageHeader from "../components/PageHeader.astro";
     people connect with God through prayer and fasting.
   </p>
   <!-- Team Members cards with circle avatars name and role and short description -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 my-6">
+  <div class="grid wrap-anywhere grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 my-6">
     <!-- Fr. Mesrop Ash -->
     <div class="bg-surface p-4 rounded-lg shadow-md">
       <img
-        src="/fr-mesrop-ash.png"
+        src="/fr-mesrop-ash-96.webp"
+        srcset="/fr-mesrop-ash-192.webp 2x"
+        width="96" height="96"
+        loading="lazy" decoding="async"
         alt="Fr. Mesrop Ash Avatar"
-        class="w-24 h-24 rounded-full mx-auto mb-4"
+        class="size-24 object-cover rounded-full mx-auto mb-4"
       />
       <h2 class="text-xl font-bold mb-2">Fr. Mesrop Ash</h2>
       <p class="text-muted">Spiritual Advisor & Project Leader</p>
@@ -30,9 +33,12 @@ import PageHeader from "../components/PageHeader.astro";
     <!-- Dn. Andrew Ylitalo -->
     <div class="bg-surface p-4 rounded-lg shadow-md">
       <img
-        src="/dn-andrew-ylitalo.jpg"
+        src="/dn-andrew-ylitalo-96.webp"
+        srcset="/dn-andrew-ylitalo-192.webp 2x"
+        width="96" height="96"
+        loading="lazy" decoding="async"
         alt="Dn. Andrew Ylitalo Avatar"
-        class="w-24 h-24 rounded-full mx-auto mb-4"
+        class="size-24 object-cover rounded-full mx-auto mb-4"
       />
       <h2 class="text-xl font-bold mb-2">Dn. Andrew Ylitalo</h2>
       <p class="text-muted">Software Engineer</p>
@@ -47,9 +53,12 @@ import PageHeader from "../components/PageHeader.astro";
     <!-- Anahid -->
     <div class="bg-surface p-4 rounded-lg shadow-md">
       <img
-        src="/anahid-ylitalo.jpg"
+        src="/anahid-ylitalo-96.webp"
+        srcset="/anahid-ylitalo-192.webp 2x"
+        width="96" height="96"
+        loading="lazy" decoding="async"
         alt="Anahid Ylitalo Avatar"
-        class="w-24 h-24 rounded-full mx-auto mb-4"
+        class="size-24 object-cover rounded-full mx-auto mb-4"
       />
       <h2 class="text-xl font-bold mb-2">Anahid Ylitalo</h2>
       <p class="text-muted">Product Designer</p>
@@ -61,10 +70,10 @@ import PageHeader from "../components/PageHeader.astro";
       </p>
     </div>
   </div>
-  <PageHeader title="Acknowledgments" size="xl" mb={4} />
+  <h2 class="text-[clamp(1rem,6vw,1.5rem)] wrap-anywhere font-bold text-fg mb-4">Acknowledgments</h2>
   <p class="mb-4">We thank everyone who has supported Fast & Pray.</p>
   <!-- A list of individuals & organizations and a description of what they have contributed -->
-  <dl>
+  <dl class="wrap-anywhere">
     <dt class="font-bold">His Holiness Catholicos Karekin II</dt>
     <dd class="mb-2">
       <p>

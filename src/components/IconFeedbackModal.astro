@@ -19,11 +19,11 @@ const { apiBase, iconId } = Astro.props;
 </button>
 
 <!-- Feedback Modal -->
-<div id="feedback-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+<div id="feedback-modal" role="dialog" aria-modal="true" aria-labelledby="feedback-title" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
   <div class="bg-surface rounded-2xl shadow-2xl max-w-lg w-full mx-4 max-h-[90vh] overflow-y-auto">
     <!-- Header -->
     <div class="flex items-center justify-between px-6 py-4 border-b border-border">
-      <h2 class="text-lg font-semibold text-fg">Suggest an Edit</h2>
+      <h2 id="feedback-title" class="text-lg font-semibold text-fg">Suggest an Edit</h2>
       <button id="modal-close" class="text-muted hover:text-fg transition p-1" aria-label="Close">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>

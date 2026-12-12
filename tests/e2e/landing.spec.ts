@@ -82,3 +82,32 @@ test('a tap below expanded Tools still activates the download link', async ({ br
     await page.close();
   }
 });
+
+test('team and source credits reflow with enlarged text and use small portraits', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ['/team/', '/prayer-attributions/']) {
+    await page.goto(path);
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    if (path === '/team/') {
+      const portraits = page.locator('main img[loading="lazy"]');
+      await expect(portraits).toHaveCount(3);
+      for (const portrait of await portraits.all()) {
+        await portrait.scrollIntoViewIfNeeded();
+        await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/-(96|192)\.webp$/);
+      }
+    }
+  }
+});
+
+test.describe('daily reading form without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('calendar submits the selected date with a GET request', async ({ page }) => {
+    await page.route('**/readings/2024-02-29', route => route.fulfill({ body: 'Selected reading' }));
+    await page.goto('/readings/');
+    await page.getByLabel('Or pick a date').fill('2024-02-29');
+    await page.getByRole('button', { name: 'Go', exact: true }).click();
+    await expect(page).toHaveURL(/\/readings\/2024-02-29$/);
+  });
+});

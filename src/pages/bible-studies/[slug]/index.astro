@@ -32,7 +32,7 @@ const { Content } = await render(study);
     <meta name="description" content={study.data.description} />
   </Fragment>
 
-  <article class="max-w-prose mx-auto">
+  <article class="max-w-[62ch] mx-auto text-pretty wrap-anywhere">
     <!-- Back link -->
     <a href="/bible-studies" class="text-accent-alt hover:underline text-sm mb-4 inline-block">
       &larr; All Bible Studies
@@ -65,12 +65,12 @@ const { Content } = await render(study);
       <p class="text-sm text-fg">
         <a
           href="https://fastandpray.app"
-          class="text-accent-alt font-semibold hover:underline"
+          class="text-accent-alt font-semibold underline underline-offset-4"
           target="_blank"
           rel="noopener noreferrer"
         >
           Download Fast &amp; Pray
-        </a>
+        </a>{" "}
         to access our wide library of devotional series and more.
       </p>
     </div>
@@ -81,11 +81,10 @@ const { Content } = await render(study);
       {sessions.map((session) => (
         <a
           href={`/bible-studies/${slug}/${session.data.session?.day}/`}
-          aria-label={`Day ${session.data.session?.day}: ${session.data.session?.title}`}
           class="block border border-border rounded-lg p-4 hover:border-accent-alt hover:shadow-xs transition-all"
         >
           <div class="flex items-center gap-3">
-            <span class="shrink-0 w-8 h-8 rounded-full bg-accent-alt text-white flex items-center justify-center text-sm font-bold">
+            <span aria-hidden="true" class="shrink-0 w-8 h-8 rounded-full bg-accent-alt text-white flex items-center justify-center text-sm font-bold">
               {session.data.session?.day}
             </span>
             <div>

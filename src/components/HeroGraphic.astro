@@ -7,7 +7,7 @@ const slides = [
 ];
 ---
 
-<div class="flex w-full items-center justify-center md:block md:self-end md:overflow-hidden" data-preview data-slides={JSON.stringify(slides)}>
+<div class="grid grid-cols-[2.75rem_minmax(0,16rem)_2.75rem] w-full items-center justify-center md:block md:self-end md:overflow-hidden" data-preview data-slides={JSON.stringify(slides)}>
   <button type="button" aria-label="Previous slide" class="invisible size-11 shrink-0 text-accent md:hidden">
     <svg class="mx-auto size-6" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
       <path d="M15 19l-7-7 7-7" stroke-linejoin="round" stroke-linecap="round"></path>
@@ -27,7 +27,9 @@ const slides = [
       <path d="M9 5l7 7-7 7" stroke-linejoin="round" stroke-linecap="round"></path>
     </svg>
   </button>
-  <span class="sr-only md:hidden" aria-live="polite"></span>
+  <span class="col-span-full mt-3 text-sm text-center text-muted tabular-nums md:hidden" aria-live="polite" aria-atomic="true">
+    1 of {slides.length}
+  </span>
 </div>
 
 <script>
@@ -43,7 +45,7 @@ const slides = [
       index = (next + slides.length) % slides.length;
       image.src = slides[index].src;
       image.alt = slides[index].alt;
-      status.textContent = `Slide ${index + 1} of ${slides.length}. ${image.alt}`;
+      status.textContent = `${index + 1} of ${slides.length}`;
     };
 
     preview.querySelectorAll("button").forEach((button, i) => {
