@@ -96,7 +96,10 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
       }
     });
     tools.addEventListener("focusout", (event) => {
-      if (event.relatedTarget instanceof Node && !tools.contains(event.relatedTarget)) tools.open = false;
+      // Closing the inline list on focusout can move a tapped link before click.
+      if (matchMedia("(min-width: 48rem)").matches && event.relatedTarget instanceof Node && !tools.contains(event.relatedTarget)) {
+        tools.open = false;
+      }
     });
     document.addEventListener("click", (event) => {
       if (event.target instanceof Node && !tools.contains(event.target)) tools.open = false;

@@ -57,8 +57,10 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
 
     <!-- Error state -->
     <div id="error-state" role="alert" class="hidden text-center py-16 text-danger">
-      <p class="text-xl mb-1">Something went wrong.</p>
-      <p class="text-sm" id="error-msg"></p>
+      <p id="error-msg" class="text-lg font-semibold"></p>
+      <button type="button" id="retry-btn" class="mt-4 rounded-lg px-5 py-3 bg-accent text-white hover:bg-accent-hover">
+        Retry
+      </button>
     </div>
 
     <!-- Results grid -->
@@ -110,6 +112,7 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
   const loadingMsg = document.getElementById("loading-msg");
   const emptyState = document.getElementById("empty-state");
   const errorState = document.getElementById("error-state");
+  const retryBtn = document.getElementById("retry-btn");
   const errorMsg = document.getElementById("error-msg");
   const resultsGrid = document.getElementById("results-grid");
   const pagination = document.getElementById("pagination");
@@ -129,16 +132,22 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
     return `/icons/${encodeURIComponent(String(id ?? ""))}`;
   }
 
-  function setLoading(msg = "Loading icons…") {
+  let request;
+  function setLoading(msg) {
+    request?.abort();
+    request = new AbortController();
+    statusBar.textContent = "";
     loadingMsg.textContent = msg;
     loading.classList.remove("hidden");
     resultsGrid.style.display = "none";
     pagination.style.display = "none";
     emptyState.classList.add("hidden");
     errorState.classList.add("hidden");
+    return request.signal;
   }
 
-  function setError(msg) {
+  function setError(msg, retry) {
+    retryBtn.onclick = retry;
     loading.classList.add("hidden");
     errorMsg.textContent = msg;
     errorState.classList.remove("hidden");
@@ -206,14 +215,14 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
   }
 
   async function doSearch(page = 1) {
-    setLoading("Loading icons…");
+    const signal = setLoading("Loading icons…");
 
     const params = new URLSearchParams({ page: String(page) });
     if (currentSearch) params.set("search", currentSearch);
     if (currentTags) params.set("tags", currentTags);
 
     try {
-      const res = await fetch(`${apiBase}/api/icons/?${params}`);
+      const res = await fetch(`${apiBase}/api/icons/?${params}`, { signal });
       if (!res.ok) throw new Error(`Server error ${res.status}`);
       const data = await res.json();
 
@@ -236,23 +245,23 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
       } else {
         pagination.style.display = "none";
       }
-    } catch (e) {
-      setError(e.message || "Could not reach the icon service. Please try again.");
+    } catch {
+      if (!signal.aborted) setError("We couldn’t load the icon library.", () => doSearch(page));
     }
   }
 
-  async function doAiMatch() {
-    const query = searchInput.value.trim();
+  async function doAiMatch(query) {
     if (!query) {
+      statusBar.textContent = "Describe an icon to match, for example, Mary holding Jesus.";
       searchInput.focus();
       return;
     }
 
-    setLoading("Finding the best matching icons…");
-    statusBar.textContent = "";
+    const signal = setLoading("Finding the best matching icons…");
 
     try {
       const res = await fetch(`${apiBase}/api/icons/match/`, {
+        signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt: query, return_format: "full", max_results: 9 }),
@@ -267,8 +276,8 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
           : `No AI matches found for "${query}"`;
 
       renderIcons(matches.map((m) => m.icon).filter(Boolean), matches);
-    } catch (e) {
-      setError(e.message || "AI matching failed. Please try again.");
+    } catch {
+      if (!signal.aborted) setError("We couldn’t match your description to an icon.", () => doAiMatch(query));
     }
   }
 
@@ -279,7 +288,7 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
     doSearch(1);
   });
 
-  aiBtn.addEventListener("click", doAiMatch);
+  aiBtn.addEventListener("click", () => doAiMatch(searchInput.value.trim()));
 
   searchInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
@@ -306,4 +315,3 @@ const apiBase = import.meta.env.PUBLIC_API_URL ?? "https://api.fastandpray.app";
   }
   doSearch(1);
 </script>
-lets 

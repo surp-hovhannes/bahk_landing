@@ -122,3 +122,28 @@ test('search controls and the service error fit a narrow phone', async ({ page }
   await expect(page.getByRole('button', { name: 'AI Match' })).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+test('retry retains the failed page and AI Match prompt', async ({ page }) => {
+  let pageAttempts = 0;
+  const prompts: string[] = [];
+  await page.route('https://api.fastandpray.app/api/icons/?**', async route => {
+    const secondPage = new URL(route.request().url()).searchParams.get('page') === '2';
+    if (secondPage && ++pageAttempts === 1) return route.fulfill({ status: 503 });
+    await route.fulfill({ json: { count: 16, next: !secondPage, previous: secondPage, results: icons } });
+  });
+  await page.route('https://api.fastandpray.app/api/icons/match/', async route => {
+    prompts.push(route.request().postDataJSON().prompt);
+    if (prompts.length === 1) return route.fulfill({ status: 503 });
+    await route.fulfill({ json: { matches: [{ icon: icons[0], confidence: 'high' }] } });
+  });
+  await page.goto('/icons');
+  await page.getByRole('button', { name: /Next/ }).click();
+  const retry = page.getByRole('button', { name: 'Retry' });
+  await retry.click();
+  await expect(page.getByText('Page 2 of 2')).toBeVisible();
+  await page.getByLabel('Search icons').fill('Nativity');
+  await page.getByRole('button', { name: 'AI Match' }).click();
+  await retry.click();
+  await expect(page.getByText('AI found 1 match for "Nativity"')).toBeVisible();
+  expect(prompts).toEqual(['Nativity', 'Nativity']);
+});

@@ -66,3 +66,19 @@ test('page titles distinguish information pages and Support links directly to ap
   }
   await expect(page.getByRole('link', { name: 'fastandpray@gmail.com' })).toHaveAttribute('href', /^mailto:fastandpray@gmail\.com/);
 });
+
+test('a tap below expanded Tools still activates the download link', async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto('/');
+    const menu = page.locator('nav').getByRole('button', { name: 'Menu' });
+    await menu.tap();
+    await page.locator('nav summary').tap();
+    await page.getByRole('link', { name: 'Get the App' }).tap();
+    await expect(page).toHaveURL(/\/#download$/);
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByRole('link', { name: /App Store/ })).toBeInViewport();
+  } finally {
+    await page.close();
+  }
+});
