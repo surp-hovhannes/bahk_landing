@@ -290,19 +290,16 @@ test('tag labels are readable and retain their original filter keys', async ({ p
 
 test('icon detail loads the original on demand and restores focus after Escape', async ({ page, baseURL }) => {
   const original = new URL('/test-images/original.svg', baseURL).href;
-  let requests = 0;
-  await page.route('**/test-images/*.svg', route => {
-    if (route.request().url() === original) requests++;
-    return route.fulfill({
-      contentType: 'image/svg+xml',
-      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2400"><rect width="100%" height="100%" fill="gold"/></svg>',
-    });
-  });
+  await page.route(original, route => route.fulfill({
+    contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2400"><rect width="100%" height="100%" fill="gold"/></svg>',
+  }));
 
   await page.goto('/icons/101/');
   const trigger = page.getByRole('button', { name: 'View full-size image of Nativity of Christ' });
   await expect(trigger).toBeVisible();
-  expect(requests).toBe(0);
+  await expect(trigger.getByRole('img')).toHaveJSProperty('src', original);
+  await expect(page.locator('#icon-lightbox img')).not.toHaveAttribute('src');
   await page.getByRole('link', { name: /Back to Icon Library/ }).focus();
   await page.keyboard.press('Tab');
   await expect(trigger).toBeFocused();
@@ -314,27 +311,10 @@ test('icon detail loads the original on demand and restores focus after Escape',
   const image = dialog.getByRole('img', { name: 'Nativity of Christ' });
   await expect(image).toHaveAttribute('src', original);
   await expect(image).toBeVisible();
-  expect(requests).toBe(1);
 
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
-});
-
-test('icon detail falls back to the original when the thumbnail cannot decode', async ({ page }) => {
-  await page.route('**/test-images/thumbnail.svg', route => route.fulfill({
-    contentType: 'image/svg+xml',
-    body: 'invalid image',
-  }));
-  await page.route('**/test-images/original.svg', route => route.fulfill({
-    contentType: 'image/svg+xml',
-    body: '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2400"/>',
-  }));
-
-  await page.goto('/icons/101/');
-  const preview = page.getByRole('button', { name: /View full-size image/ }).getByRole('img');
-  await expect(preview).toHaveJSProperty('naturalWidth', 1600);
-  await expect(page.locator('#icon-lightbox img')).not.toHaveAttribute('src');
 });
 
 test.describe('mobile icon detail', () => {

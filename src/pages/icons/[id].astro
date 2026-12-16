@@ -55,7 +55,7 @@ const createdDate = icon?.created_at
                 aria-haspopup="dialog"
                 class="group relative size-full cursor-zoom-in focus-visible:-outline-offset-4!"
               >
-                <img src={icon.thumbnail_url || icon.image} alt={icon.title} class="size-full object-contain" />
+                <img src={icon.image} alt={icon.title} class="size-full object-contain" />
                 <span class="absolute bottom-3 right-3 rounded-lg bg-black/60 p-2 text-white group-hover:bg-black/80">
                   <svg aria-hidden="true" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7" />
@@ -138,17 +138,6 @@ const createdDate = icon?.created_at
     const image = dialog.querySelector("img")!;
     const status = dialog.querySelector<HTMLElement>('[role="status"]')!;
     const original = dialog.querySelector("a")!;
-    const preview = trigger.querySelector("img")!;
-
-    if (preview.src !== original.href) {
-      const useOriginal = () => { preview.src = original.href; };
-      // A cached failure can precede this script.
-      if (preview.complete) {
-        if (!preview.naturalWidth) useOriginal();
-      } else {
-        preview.addEventListener("error", useOriginal, { once: true });
-      }
-    }
 
     image.addEventListener("load", () => {
       status.hidden = true;

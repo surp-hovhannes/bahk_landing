@@ -6,7 +6,6 @@ globalThis.fetch = async (input, init) => {
     return Response.json({
       id: 101,
       title: 'Nativity of Christ',
-      thumbnail_url: '/test-images/thumbnail.svg',
       image: '/test-images/original.svg',
     });
   }
