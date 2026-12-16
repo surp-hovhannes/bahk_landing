@@ -9,7 +9,10 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1 --port 14321 --ignore-lock',
-    env: { NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=./tests/e2e/icon-detail-fetch.mjs` },
+    env: {
+      PUBLIC_API_URL: 'https://api.fastandpray.app',
+      NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=./tests/e2e/icon-detail-fetch.mjs`,
+    },
     url: 'http://127.0.0.1:14321',
     reuseExistingServer: false,
     timeout: 120_000,
