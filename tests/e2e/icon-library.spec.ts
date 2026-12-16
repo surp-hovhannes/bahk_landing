@@ -321,6 +321,22 @@ test('icon detail loads the original on demand and restores focus after Escape',
   await expect(trigger).toBeFocused();
 });
 
+test('icon detail falls back to the original when the thumbnail cannot decode', async ({ page }) => {
+  await page.route('**/test-images/thumbnail.svg', route => route.fulfill({
+    contentType: 'image/svg+xml',
+    body: 'invalid image',
+  }));
+  await page.route('**/test-images/original.svg', route => route.fulfill({
+    contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2400"/>',
+  }));
+
+  await page.goto('/icons/101/');
+  const preview = page.getByRole('button', { name: /View full-size image/ }).getByRole('img');
+  await expect(preview).toHaveJSProperty('naturalWidth', 1600);
+  await expect(page.locator('#icon-lightbox img')).not.toHaveAttribute('src');
+});
+
 test.describe('mobile icon detail', () => {
   test.use({ viewport: { width: 375, height: 667 }, hasTouch: true, colorScheme: 'dark' });
 

@@ -138,6 +138,17 @@ const createdDate = icon?.created_at
     const image = dialog.querySelector("img")!;
     const status = dialog.querySelector<HTMLElement>('[role="status"]')!;
     const original = dialog.querySelector("a")!;
+    const preview = trigger.querySelector("img")!;
+
+    if (preview.src !== original.href) {
+      const useOriginal = () => { preview.src = original.href; };
+      // A cached failure can precede this script.
+      if (preview.complete) {
+        if (!preview.naturalWidth) useOriginal();
+      } else {
+        preview.addEventListener("error", useOriginal, { once: true });
+      }
+    }
 
     image.addEventListener("load", () => {
       status.hidden = true;
