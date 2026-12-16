@@ -287,3 +287,58 @@ test('tag labels are readable and retain their original filter keys', async ({ p
   await page.getByRole('textbox').press('Enter');
   await expect.poll(() => keys).toEqual(['virgin-mary', 'virgin-mary']);
 });
+
+test('icon detail loads the original on demand and restores focus after Escape', async ({ page, baseURL }) => {
+  const original = new URL('/test-images/original.svg', baseURL).href;
+  await page.route(original, route => route.fulfill({
+    contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2400"><rect width="100%" height="100%" fill="gold"/></svg>',
+  }));
+
+  await page.goto('/icons/101/');
+  const trigger = page.getByRole('button', { name: 'View full-size image of Nativity of Christ' });
+  await expect(trigger).toBeVisible();
+  await expect(trigger.getByRole('img')).toHaveJSProperty('src', original);
+  await expect(page.locator('#icon-lightbox img')).not.toHaveAttribute('src');
+  await page.getByRole('link', { name: /Back to Icon Library/ }).focus();
+  await page.keyboard.press('Tab');
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveCSS('outline-offset', '-4px');
+  await page.keyboard.press('Enter');
+
+  const dialog = page.getByRole('dialog', { name: 'Nativity of Christ' });
+  await expect(dialog).toBeVisible();
+  const image = dialog.getByRole('img', { name: 'Nativity of Christ' });
+  await expect(image).toHaveAttribute('src', original);
+  await expect(image).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test.describe('mobile icon detail', () => {
+  test.use({ viewport: { width: 375, height: 667 }, hasTouch: true, colorScheme: 'dark' });
+
+  test('taps open and dismiss the lightbox without moving the page', async ({ page }) => {
+    await page.route('**/test-images/*.svg', route => route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600"/>',
+    }));
+    await page.goto('/icons/101/');
+    const trigger = page.getByRole('button', { name: /View full-size image/ });
+    await trigger.scrollIntoViewIfNeeded();
+    const scrollY = await page.evaluate(() => window.scrollY);
+    await trigger.tap();
+    const dialog = page.getByRole('dialog', { name: 'Nativity of Christ' });
+    await expect(dialog.getByRole('img')).toBeInViewport({ ratio: 1 });
+    await dialog.getByRole('button', { name: 'Close image' }).tap();
+    await expect(dialog).toBeHidden();
+    await trigger.tap();
+    await expect(dialog).toBeVisible();
+    await page.touchscreen.tap(2, 2);
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
+  });
+});
