@@ -303,7 +303,11 @@ test('icon detail loads the original on demand and restores focus after Escape',
   const trigger = page.getByRole('button', { name: 'View full-size image of Nativity of Christ' });
   await expect(trigger).toBeVisible();
   expect(requests).toBe(0);
-  await trigger.click();
+  await page.getByRole('link', { name: /Back to Icon Library/ }).focus();
+  await page.keyboard.press('Tab');
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveCSS('outline-offset', '-4px');
+  await page.keyboard.press('Enter');
 
   const dialog = page.getByRole('dialog', { name: 'Nativity of Christ' });
   await expect(dialog).toBeVisible();
