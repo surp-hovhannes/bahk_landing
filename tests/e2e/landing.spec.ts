@@ -1,4 +1,30 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+const defaultTags = 'utm_source=fastandpray_site&utm_medium=website&utm_campaign=home_download';
+
+async function expectDownloadLinks(page: Page, tags: string) {
+  const download = page.locator('#download');
+  await expect(download.getByRole('link', { name: 'Open the web app' })).toHaveAttribute(
+    'href', `https://web.fastandpray.app/?${tags}`,
+  );
+  await expect(download.getByRole('link', { name: /Google Play/ })).toHaveAttribute(
+    'href', `https://play.google.com/store/apps/details?id=com.stjohn.bahk&referrer=${encodeURIComponent(tags)}`,
+  );
+  await expect(download.getByRole('link', { name: /App Store/ })).toHaveAttribute(
+    'href', 'https://apps.apple.com/us/app/fast-pray/id6739975074',
+  );
+}
+
+test('download links forward the incoming campaign', async ({ page }) => {
+  const tags = 'utm_source=instagram&utm_medium=social&utm_campaign=bio';
+  await page.goto('/?' + tags);
+  await expectDownloadLinks(page, tags);
+});
+
+test('download links encode and limit overrides and keep missing or empty defaults', async ({ page }) => {
+  await page.goto('/?utm_source=a%26b%3D' + 'x'.repeat(110) + '&utm_medium=&utm_content=ignored');
+  await expectDownloadLinks(page, `utm_source=a%26b%3D${'x'.repeat(96)}&utm_medium=website&utm_campaign=home_download`);
+});
 
 test('desktop app destinations and daily Scripture work as native links', async ({ page }) => {
   const images: string[] = [];
@@ -9,9 +35,7 @@ test('desktop app destinations and daily Scripture work as native links', async 
   await page.goto('/');
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(main.getByRole('link', { name: 'Open the web app' })).toHaveAttribute('href', 'https://web.fastandpray.app');
-  await expect(main.getByRole('link', { name: /App Store/ })).toHaveAttribute('href', /^https:\/\/apps\.apple\.com\//);
-  await expect(main.getByRole('link', { name: /Google Play/ })).toHaveAttribute('href', /^https:\/\/play\.google\.com\//);
+  await expectDownloadLinks(page, defaultTags);
   const screens = page.locator('[data-preview] img');
   await expect(screens).toHaveCount(2);
   await screens.evaluateAll(nodes => Promise.all(nodes.map(node => (node as HTMLImageElement).decode())));
@@ -185,6 +209,11 @@ test('reminder guidance is reachable from Support without leaving the site', asy
 
 test.describe('app tour without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+
+  test('download links keep the rendered defaults', async ({ page }) => {
+    await page.goto('/?utm_source=instagram');
+    await expectDownloadLinks(page, defaultTags);
+  });
 
   test('all four screens and the download link work at narrow widths', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 740 });
