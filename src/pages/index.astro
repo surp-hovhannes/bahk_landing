@@ -16,13 +16,11 @@ const referrer = new URLSearchParams(downloadTags).toString();
 const playUrl = new URL("https://play.google.com/store/apps/details?id=com.stjohn.bahk");
 playUrl.searchParams.set("referrer", referrer);
 
-// TODO: Set the Apple provider ID (pt) when available. Attribution requires both pt and ct.
-const appleProviderId = "";
+const appleProviderId = "127338274";
 const appStoreUrl = new URL("https://apps.apple.com/us/app/fast-pray/id6739975074");
-if (appleProviderId) {
-  appStoreUrl.searchParams.set("pt", appleProviderId);
-  appStoreUrl.searchParams.set("ct", downloadTags.utm_campaign);
-}
+appStoreUrl.searchParams.set("pt", appleProviderId);
+appStoreUrl.searchParams.set("ct", downloadTags.utm_campaign);
+appStoreUrl.searchParams.set("mt", "8");
 ---
 
 <Layout pageTitle="Fast & Pray • Fasting and prayer in the Armenian Apostolic Church" wide>
@@ -49,11 +47,21 @@ if (appleProviderId) {
       <script is:inline>
         (() => {
           if (!location.search) return;
+          const incoming = new URLSearchParams(location.search);
+          const apple = document.querySelector('#download a[href^="https://apps.apple.com/"]');
+          const source = incoming.get("utm_source")?.trim();
+          if (apple && source) {
+            const campaign = incoming.get("utm_campaign")?.trim();
+            const token = campaign ? `${source}_${campaign}` : source;
+            const appleUrl = new URL(apple.href);
+            appleUrl.searchParams.set("ct", token.toLowerCase().replace(/[^a-z0-9_-]/gu, "_").slice(0, 40));
+            apple.href = appleUrl.href;
+          }
+
           const web = document.querySelector('#download a[href^="https://web.fastandpray.app/"]');
           const play = document.querySelector('#download a[href^="https://play.google.com/"]');
           if (!web || !play) return;
 
-          const incoming = new URLSearchParams(location.search);
           const tags = new URLSearchParams(web.search);
           for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
             const value = incoming.get(key)?.trim();

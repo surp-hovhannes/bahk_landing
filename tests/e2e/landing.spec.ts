@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const defaultTags = 'utm_source=fastandpray_site&utm_medium=website&utm_campaign=home_download';
 
-async function expectDownloadLinks(page: Page, tags: string) {
+async function expectDownloadLinks(page: Page, tags: string, appleToken = 'home_download') {
   const download = page.locator('#download');
   await expect(download.getByRole('link', { name: 'Open the web app' })).toHaveAttribute(
     'href', `https://web.fastandpray.app/?${tags}`,
@@ -11,19 +11,22 @@ async function expectDownloadLinks(page: Page, tags: string) {
     'href', `https://play.google.com/store/apps/details?id=com.stjohn.bahk&referrer=${encodeURIComponent(tags)}`,
   );
   await expect(download.getByRole('link', { name: /App Store/ })).toHaveAttribute(
-    'href', 'https://apps.apple.com/us/app/fast-pray/id6739975074',
+    'href', `https://apps.apple.com/us/app/fast-pray/id6739975074?pt=127338274&ct=${appleToken}&mt=8`,
   );
 }
 
 test('download links forward the incoming campaign', async ({ page }) => {
   const tags = 'utm_source=instagram&utm_medium=social&utm_campaign=bio';
   await page.goto('/?' + tags);
-  await expectDownloadLinks(page, tags);
+  await expectDownloadLinks(page, tags, 'instagram_bio');
 });
 
 test('download links encode and limit overrides and keep missing or empty defaults', async ({ page }) => {
-  await page.goto('/?utm_source=a%26b%3D' + 'x'.repeat(110) + '&utm_medium=&utm_content=ignored');
-  await expectDownloadLinks(page, `utm_source=a%26b%3D${'x'.repeat(96)}&utm_medium=website&utm_campaign=home_download`);
+  await page.goto('/?utm_source=A%26b%3D' + 'x'.repeat(110) + '&utm_medium=&utm_content=ignored');
+  await expectDownloadLinks(page,
+    `utm_source=A%26b%3D${'x'.repeat(96)}&utm_medium=website&utm_campaign=home_download`,
+    `a_b_${'x'.repeat(36)}`,
+  );
 });
 
 test('desktop app destinations and daily Scripture work as native links', async ({ page }) => {
