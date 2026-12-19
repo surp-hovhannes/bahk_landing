@@ -50,9 +50,9 @@ appStoreUrl.searchParams.set("mt", "8");
           const incoming = new URLSearchParams(location.search);
           const apple = document.querySelector('#download a[href^="https://apps.apple.com/"]');
           const source = incoming.get("utm_source")?.trim();
-          if (apple && source) {
-            const campaign = incoming.get("utm_campaign")?.trim();
-            const token = campaign ? `${source}_${campaign}` : source;
+          const campaign = incoming.get("utm_campaign")?.trim();
+          const token = [source, campaign].filter(Boolean).join("_");
+          if (apple && token) {
             const appleUrl = new URL(apple.href);
             appleUrl.searchParams.set("ct", token.toLowerCase().replace(/[^a-z0-9_-]/gu, "_").slice(0, 40));
             apple.href = appleUrl.href;

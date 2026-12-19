@@ -21,6 +21,11 @@ test('download links forward the incoming campaign', async ({ page }) => {
   await expectDownloadLinks(page, tags, 'instagram_bio');
 });
 
+test('download links forward a campaign without a source', async ({ page }) => {
+  await page.goto('/?utm_campaign=lent');
+  await expectDownloadLinks(page, 'utm_source=fastandpray_site&utm_medium=website&utm_campaign=lent', 'lent');
+});
+
 test('download links encode and limit overrides and keep missing or empty defaults', async ({ page }) => {
   await page.goto('/?utm_source=A%26b%3D' + 'x'.repeat(110) + '&utm_medium=&utm_content=ignored');
   await expectDownloadLinks(page,
