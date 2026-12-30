@@ -1,11 +1,11 @@
 ---
 title: "Make time for prayer, Scripture and charity"
 description: "Set your own reminders for prayer, Scripture and charity, and choose a practice for each fast."
-pubDate: 2026-12-31T07:00:00-08:00
+pubDate: 2026-12-29T17:57:00-08:00
 tags: ["features", "prayer", "scripture", "charity"]
 author: "Fast & Pray Team"
 heroImage: "./make-time-for-prayer-scripture-charity/hero.png"
-draft: true
+draft: false
 ---
 Most of us want to pray, read Scripture and care for others. The day fills up, and we forget. The newest version of Fast & Pray helps you set that time aside.
 
